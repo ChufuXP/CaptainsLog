@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Captain's Log</title>
+<link rel="stylesheet" href="zeiterfassung.css">
+</head>
+<body>
+
+<!-- Startup overlay -->
+<div id="startupOverlay" class="startup-overlay">
+  <div class="startup-box">
+    <div style="font-size:2.8rem">🖖</div>
+    <h2>Captain's Log</h2>
+    <p>Kein gespeicherter Zustand gefunden. Möchtest du ein vorhandenes Logbuch laden oder mit Standardeinstellungen starten?</p>
+    <div class="startup-btns">
+      <button class="ctrl-btn primary" onclick="triggerStartupLoad()" style="padding:.65rem;font-size:.95rem">📂 Logbuch laden (.json)</button>
+      <button class="ctrl-btn" onclick="startWithDefaults()" style="font-size:.88rem">Mit Standard starten</button>
+    </div>
+  </div>
+</div>
+
+<h1>Captain's Log</h1>
+<div id="dateDisplay"></div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" id="tabErfassung"   onclick="showView('Erfassung')">Erfassung</button>
+  <button class="tab-btn"        id="tabArbeitszeit" onclick="showView('Arbeitszeit')">📅 Arbeitszeit</button>
+  <button class="tab-btn"        id="tabWoche"       onclick="showView('Woche')">📊 Wochenübersicht</button>
+  <button class="tab-btn"        id="tabEinstellungen" onclick="showView('Einstellungen')">⚙ Einstellungen</button>
+</div>
+
+<!-- ═══════════ VIEW: ERFASSUNG ═══════════ -->
+<div class="view active" id="viewErfassung">
+
+  <div class="total-box">
+    <div class="total-label">Gebuchte Gesamtzeit</div>
+    <div class="total-time" id="totalDisplay">00:00:00</div>
+  </div>
+
+  <div class="buttons-grid" id="btnGrid"></div>
+
+  <div class="erf-daybtns">
+    <button class="ctrl-btn full" id="dayPhaseBtn" onclick="onDayPhaseBtn()">▶ Arbeitsbeginn setzen</button>
+  </div>
+  <div id="exportMsg"></div>
+
+  <!-- Pomodoro -->
+  <div class="pomo-display">
+    <div class="pomo-top">
+      <div class="pomo-left">
+        <div class="pomo-phase-label focus" id="pomoPhaseLabel">🍅 Fokuszeit</div>
+        <div class="pomo-countdown" id="pomoCountdown">25:00</div>
+      </div>
+      <div class="pomo-right">
+        <div class="pomo-ring-wrap" onclick="pomoToggle()" title="Start / Pause">
+          <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+            <circle class="pomo-ring-bg" cx="30" cy="30" r="27"/>
+            <circle class="pomo-ring-fg" id="pomoRingFg" cx="30" cy="30" r="27"/>
+          </svg>
+          <div class="icon" id="pomoToggleIcon">▶</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pomo-jump-confirm" id="pomoJumpConfirm">
+      <div id="pomoJumpConfirmText">Aktuellen Block abbrechen?</div>
+      <div class="pomo-jump-confirm-actions">
+        <button class="ctrl-btn danger" onclick="confirmJump()">Ja, springen</button>
+        <button class="ctrl-btn" onclick="cancelJump()">Abbrechen</button>
+      </div>
+    </div>
+
+    <div class="pomo-queue">
+      <div class="pomo-queue-title">Warteschlange</div>
+      <div id="pomoQueue"></div>
+    </div>
+
+    <div class="pomo-bottom">
+      <button class="pomo-action-btn" onclick="pomoResetTimer()" title="Aktuellen Countdown zurücksetzen">↺ Timer zurücksetzen</button>
+      <button class="pomo-action-btn" onclick="pomoRestartCycle()" title="Zykluszähler und Timer auf Anfang">↺ Zyklus-Neustart</button>
+    </div>
+  </div>
+
+  <!-- Pomodoro Einstellungen -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="card-title">🍅 Pomodoro Einstellungen</span>
+      <span class="card-chev">▼</span>
+    </div>
+    <div class="card-body collapsed">
+      <div class="pomo-sett-grid">
+        <div class="pomo-sett-item">
+          <label>Fokus</label>
+          <div class="pomo-mini-stepper">
+            <button onclick="pomoSett('focusMin',-1)">−</button>
+            <span class="val" id="ps_focusMin">25</span>
+            <button onclick="pomoSett('focusMin',1)">+</button>
+          </div>
+        </div>
+        <div class="pomo-sett-item">
+          <label>Kurze Pause</label>
+          <div class="pomo-mini-stepper">
+            <button onclick="pomoSett('shortMin',-1)">−</button>
+            <span class="val" id="ps_shortMin">5</span>
+            <button onclick="pomoSett('shortMin',1)">+</button>
+          </div>
+        </div>
+        <div class="pomo-sett-item">
+          <label>Lange Pause</label>
+          <div class="pomo-mini-stepper">
+            <button onclick="pomoSett('longMin',-1)">−</button>
+            <span class="val" id="ps_longMin">15</span>
+            <button onclick="pomoSett('longMin',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="pomo-sett-sep"></div>
+      <div class="pomo-toggle-row">
+        <label>Zyklen bis lange Pause</label>
+        <div class="pomo-mini-stepper">
+          <button onclick="pomoSett('maxCycles',-1)">−</button>
+          <span class="val" id="ps_maxCycles">4</span>
+          <button onclick="pomoSett('maxCycles',1)">+</button>
+        </div>
+      </div>
+      <div class="pomo-toggle-row">
+        <label>Ton am Ende</label>
+        <div class="toggle-pill on" id="ps_sound" onclick="pomoToggleBool('sound')">Ein</div>
+      </div>
+      <div class="pomo-toggle-row">
+        <label>Auto-Start nächste Phase</label>
+        <div class="toggle-pill" id="ps_auto" onclick="pomoToggleBool('autoStart')">Aus</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════ VIEW: ARBEITSZEIT ═══════════ -->
+<div class="view" id="viewArbeitszeit">
+  <div class="view-panel">
+    <div class="az-row">
+      <label>Sollarbeitszeit</label>
+      <input type="time" id="sollTimeInp" value="08:00" oninput="onSollInput()">
+    </div>
+    <div class="az-sep"></div>
+    <div class="az-row">
+      <label>Arbeitsbeginn</label>
+      <input type="time" id="azStart" oninput="onAzStartChange()">
+    </div>
+    <div class="az-row">
+      <label>Feierabend</label>
+      <input type="time" id="azEnd" oninput="onAzEndChange()">
+      <button class="ctrl-btn subtle" style="padding:.25rem .7rem;font-size:.78rem" onclick="clearFeierabend()" title="Feierabend zurücknehmen">↺</button>
+    </div>
+    <div class="az-sep"></div>
+    <div>
+      <div class="az-pauses-header">
+        <span class="az-pauses-label">Pausen</span>
+        <button class="ctrl-btn subtle" style="padding:.25rem .7rem;font-size:.78rem" onclick="addPause()">+ Pause</button>
+      </div>
+      <div id="azPauseList" style="margin-top:.5rem"></div>
+    </div>
+    <div class="az-sep"></div>
+    <div id="azResults"><div class="az-placeholder">Arbeitsbeginn eingeben um Berechnungen anzuzeigen.</div></div>
+  </div>
+</div>
+
+<!-- ═══════════ VIEW: WOCHENÜBERSICHT ═══════════ -->
+<div class="view" id="viewWoche">
+  <div class="week-toolbar">
+    <div class="week-toolbar-row">
+      <button class="ctrl-btn full" onclick="document.getElementById('weekFileInp').click()">📂 Logbuch importieren</button>
+      <button class="ctrl-btn full" onclick="exportFullFile()">💾 Logbuch exportieren</button>
+    </div>
+    <div class="week-summary" id="weekSummary">Aktuelle Historie wird unten angezeigt. Logbucheintrag-Import ergänzt fehlende Tage.</div>
+    <div id="weekErrList"></div>
+    <div class="week-confirm" id="weekConfirm">
+      <div id="weekConfirmText"></div>
+      <div class="week-confirm-actions">
+        <button class="ctrl-btn danger" onclick="confirmWeekImport()">Ja, überschreiben</button>
+        <button class="ctrl-btn" onclick="cancelWeekImport()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+  <div class="week-table-wrap" id="weekTableWrap">
+    <div class="week-placeholder">Noch keine Daten vorhanden. Buche Zeiten in der Erfassung oder lade einen Logbucheintrag.</div>
+  </div>
+</div>
+
+<!-- ═══════════ VIEW: EINSTELLUNGEN ═══════════ -->
+<div class="view" id="viewEinstellungen">
+  <div class="view-panel">
+    <div class="sett-section-label">Anzahl Projekte</div>
+    <div class="count-row">
+      <label>Projekte</label>
+      <div class="mini-stepper">
+        <button onclick="changeSettCount(-1)">−</button>
+        <span class="cnt" id="settCountVal">3</span>
+        <button onclick="changeSettCount(1)">+</button>
+      </div>
+    </div>
+
+    <div class="sett-section-label">Projektnamen</div>
+    <div id="settingsInputs"></div>
+
+    <div class="sett-section-label">Aktionen</div>
+    <button class="ctrl-btn primary full" onclick="saveSettings()">💾 Projekteinstellungen speichern</button>
+    <div id="importErr"></div>
+
+    <div class="sett-section-label">Historie aufräumen</div>
+    <div class="hist-cleanup">
+      <div id="histList" class="hist-list"></div>
+      <div class="hist-actions">
+        <button class="ctrl-btn" onclick="renderHistList()">↻ Liste aktualisieren</button>
+        <button class="ctrl-btn danger" id="histDelBtn" onclick="askHistDelete()" disabled>🗑 Ausgewählte Wochen löschen</button>
+      </div>
+      <div id="histConfirm" class="hist-confirm">
+        <div id="histConfirmText"></div>
+        <div class="hist-confirm-actions">
+          <button class="ctrl-btn danger" onclick="doHistDelete()">Ja, löschen</button>
+          <button class="ctrl-btn" onclick="cancelHistDelete()">Abbrechen</button>
+        </div>
+      </div>
+      <div id="histMsg"></div>
+    </div>
+
+    <div class="sett-section-label">Gefahrenzone</div>
+    <button class="ctrl-btn danger full" onclick="askHardReset()">🗑 App komplett zurücksetzen</button>
+    <div id="resetConfirm">
+      Alle lokalen Daten (Projekte, Sollzeit, Historie) werden gelöscht. Fortfahren?
+      <button class="ctrl-btn danger" onclick="doHardReset()">Ja, alles löschen</button>
+      <button class="ctrl-btn" onclick="cancelReset()">Abbrechen</button>
+    </div>
+
+    <div class="sett-section-label">Über diese App</div>
+    <div class="about-box">
+      <div>Version <span class="ab-val">1.0.0</span> · Stand <span class="ab-val">07.12.2026</span></div>
+      <div>Autor: <span class="ab-val">Maik Lindemann</span></div>
+      <div>Generiert mit <span class="ab-val">Claude (Anthropic)</span></div>
+      <div style="margin-top:.5rem">Läuft offline · keine Telemetrie</div>
+      <div style="margin-top:.5rem">Datenhaltung: localStorage</div>
+      <div class="ab-sub">· captains_log_config_v1 (Projekte &amp; Sollzeit)</div>
+      <div class="ab-sub">· captains_log_history_v1 (Tageshistorie)</div>
+    </div>
+  </div>
+</div>
+
+<!-- File inputs -->
+<input type="file" id="startupFileInput" accept=".json" style="display:none">
+<input type="file" id="weekFileInp"       accept=".json" style="display:none">
+
+<!-- Adjust Modal -->
+<div class="modal-overlay" id="adjustModal">
+  <div class="modal">
+    <h2 id="adjTitle">Zeitanpassung</h2>
+    <div class="adj-info">
+      <div><div class="adj-info-label">Aktuell</div><div class="adj-info-val" id="adjCurrent">00:00:00</div></div>
+      <div style="text-align:right"><div class="adj-info-label">Vorschau</div><div class="adj-info-val" id="adjNew">00:00:00</div></div>
+    </div>
+    <div class="adj-delta-info">
+      <span class="adj-info-label">Aufgelaufene Änderung</span>
+      <span class="adj-info-val" id="adjDelta">±00:00:00</span>
+    </div>
+    <div class="adj-input-row">
+      <input type="time" class="adj-time-inp" id="adjTimeInp" value="00:15">
+    </div>
+    <div class="adj-op-row">
+      <button class="adj-op-btn plus"  onclick="adjApplyOp(1)">+ addieren</button>
+      <button class="adj-op-btn minus" onclick="adjApplyOp(-1)">− abziehen</button>
+    </div>
+    <div class="adj-hint">Wert eintragen und + oder − klicken. Mehrfach möglich. Änderungen werden erst mit „Übernehmen“ festgeschrieben.</div>
+    <div class="modal-actions">
+      <button class="ctrl-btn primary" onclick="applyAdjust()">Übernehmen</button>
+      <button class="ctrl-btn" onclick="closeAdjust()">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Day Edit Modal -->
+<div class="modal-overlay" id="dayEditModal">
+  <div class="modal modal-wide">
+    <h2 id="dayEditTitle">Tag bearbeiten</h2>
+    <div id="dayEditTotalBox" class="day-edit-total">
+      <span class="adj-info-label">Gebuchte Gesamtzeit</span>
+      <span class="adj-info-val" id="dayEditTotal">00:00:00</span>
+    </div>
+
+    <div class="day-edit-section-label">Projekt-Zeiten</div>
+    <div id="dayEditProjects"></div>
+
+    <div class="day-edit-section-label">Arbeitsbeginn</div>
+    <div class="az-row">
+      <input type="time" id="dayEditStart">
+    </div>
+
+    <div class="day-edit-section-label">Feierabend</div>
+    <div class="az-row">
+      <input type="time" id="dayEditEnd">
+    </div>
+
+    <div class="day-edit-section-label">Pausen</div>
+    <div class="az-pauses-header">
+      <span class="az-pauses-label" id="dayEditPausenLabel">Pausen</span>
+      <button class="ctrl-btn subtle" style="padding:.25rem .7rem;font-size:.78rem" onclick="dayEditAddPause()">+ Pause</button>
+    </div>
+    <div id="dayEditPausen"></div>
+
+    <div id="dayEditMsg"></div>
+
+    <div class="modal-actions">
+      <button class="ctrl-btn primary" onclick="saveDayEdit()">Übernehmen</button>
+      <button class="ctrl-btn" onclick="closeDayEdit()">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<script src="ze-state.js"></script>
+<script src="ze-storage.js"></script>
+<script src="ze-timer.js"></script>
+<script src="ze-az.js"></script>
+<script src="ze-pomodoro.js"></script>
+<script src="ze-dayedit.js"></script>
+<script src="ze-week.js"></script>
+<script src="ze-settings.js"></script>
+<script src="ze-main.js"></script>
+</body>
+</html>

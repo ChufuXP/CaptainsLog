@@ -1,1 +1,89 @@
-# CaptainsLog
+# Captain's Log
+
+Persönliche Zeiterfassung im Browser: Projektzeiten, Arbeitszeit und Pausen,
+Pomodoro, Wochenübersicht. Läuft lokal (`file://`) in Chrome – ohne Server,
+Build oder externe Abhängigkeiten. Oberfläche deutsch.
+
+**Version:** 1.0.0 (Git-Tag `v1.0.0`) · **Zielplattform:** Chrome unter Windows 11
+
+## Funktionen
+
+- **Erfassung:** Projekt-Buttons (fest: „Ungebucht", „☕ Pause"; dazu bis zu
+  9 eigene Projekte), Live-Zähler, Zeitkorrektur je Projekt (+/−),
+  kombinierter Button Arbeitsbeginn/Feierabend, Pomodoro mit Warteschlange,
+  Timer-Reset und Zyklus-Neustart
+- **Arbeitszeit:** Sollarbeitszeit, Arbeitsbeginn, Feierabend, Pausenliste,
+  Feierabend-Prognose inkl. gesetzlicher Mindestpause (ArbZG),
+  informative Feierabend-Tabelle für 6/9/10 h
+- **Wochenübersicht:** Tabelle Projekte × Tage je ISO-Kalenderwoche,
+  auf volle Stunden gerundete und tatsächliche Zeiten, laufende KW immer Mo–Fr,
+  rückwirkendes Bearbeiten einzelner Tage, Logbuch-Import/-Export (JSON)
+- **Einstellungen:** Projekte benennen, sortieren, Anzahl festlegen;
+  Historie wochenweise löschen; Komplett-Reset
+
+## Start
+
+1. Ordner `app/` vollständig herunterladen – alle Dateien müssen im selben
+   Verzeichnis liegen.
+2. `app/index.html` per Doppelklick in Chrome öffnen.
+3. Erster Start: vorhandenes Logbuch (.json) laden oder mit Standard starten.
+
+## Daten und Sicherung
+
+- Speicherung ausschließlich im `localStorage` des Browsers:
+  - `captains_log_config_v1` – Projektnamen und Sollzeit
+  - `captains_log_history_v1` – Tageshistorie
+  - `captains_log_migrated_v1` – Merker der einmaligen Schlüssel-Migration
+- Sicherung: Wochenübersicht → „💾 Logbuch exportieren"
+  → `captains_log_export_JJJJ-MM-TT.json`
+- Wiederherstellung: Startbildschirm („📂 Logbuch laden") oder
+  Wochenübersicht → „📂 Logbuch importieren"
+
+Die Daten verlassen den Rechner nicht. Ein Löschen der Browserdaten löscht
+auch das Logbuch – regelmäßig exportieren.
+
+## Repository-Struktur
+
+```
+CaptainsLog/
+├── README.md
+├── app/
+│   ├── index.html          HTML-Gerüst, lädt CSS und JS
+│   ├── zeiterfassung.css   gesamtes Styling
+│   └── ze-*.js             9 Module (state, storage, timer, az, pomodoro,
+│                           dayedit, week, settings, main)
+└── docs/
+    ├── spec.md             Anforderungen und Rechenregeln
+    ├── architektur.md      Aufbau, Module, Funktionsverzeichnis
+    └── stand.md            Stand, Historie, bekannte Punkte
+```
+
+## Entwicklung
+
+- Vanilla HTML/CSS/JS, keine Bibliotheken oder Frameworks.
+- Keine ES-Module (unter `file://` von Chrome blockiert) → klassische
+  `<script src>`-Tags mit gemeinsamem globalem Scope.
+- Verbindliche Ladereihenfolge:
+  `state → storage → timer → az → pomodoro → dayedit → week → settings → main`
+- Syntaxprüfung: `node --check app/*.js`
+- Stil aller Apps des Autors einheitlich: dunkles Theme, dunkelrote Akzente,
+  Segoe UI.
+
+### Arbeitsweise
+
+- Eine Aufgabe je Arbeitsgang (Funktion einbauen, Fehler beheben, Bereich
+  überarbeiten).
+- Anforderungen schärfen, umsetzen und Fehler beheben sind getrennte Schritte.
+- Nach jeder Änderung `docs/stand.md` und bei Strukturänderungen
+  `docs/architektur.md` aktualisieren; neue Anforderungen in `docs/spec.md`.
+
+### Dokumentation
+
+- [Anforderungen](docs/spec.md)
+- [Architektur](docs/architektur.md)
+- [Stand](docs/stand.md)
+
+## Lizenz
+
+Keine Lizenz. Es gilt das Urheberrecht des Autors (Maik Lindemann);
+alle Rechte vorbehalten.

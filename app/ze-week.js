@@ -1,0 +1,290 @@
+// WOCHENÜBERSICHT
+// ═══════════════════════════════════════════════════════════
+function secToHH00(sec){ return String(Math.round(sec/3600)).padStart(2,'0')+':00'; }
+function secToHMM(sec){ const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60); return h+':'+String(m).padStart(2,'0'); }
+function isoWeek(dateStr){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m-1, d));
+  const day = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(dt.getUTCFullYear(),0,1));
+  const week = Math.ceil((((dt - yearStart)/86400000) + 1) / 7);
+  return { year: dt.getUTCFullYear(), week };
+}
+function isoKey(w){ return w.year*100 + w.week; }
+function isoLabel(w){ return 'KW '+String(w.week).padStart(2,'0')+' / '+w.year; }
+function dayInfo(dateStr){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  const names = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  return { name: names[dt.getDay()], ddmm: String(d).padStart(2,'0')+'.'+String(m).padStart(2,'0')+'.' };
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Speichert zwischenzeitlich die geparste Wochendatei, während der Nutzer
+// das Bestätigungsbanner sieht.
+let pendingWeekImport = null;
+
+async function handleWeekFile(file){
+  let text;
+  try{ text = await file.text(); }
+  catch(e){ return { error: 'Lesefehler' }; }
+  let data;
+  try{ data = JSON.parse(text); }
+  catch(e){ return { error: 'Kein gültiges JSON' }; }
+  const validation = validateWeekFile(data);
+  if(validation) return { error: validation };
+
+  const analysis = analyzeWeekFile(data);
+  if(analysis.changed.length > 0){
+    // Rückfrage nötig – Datei zwischenlagern
+    pendingWeekImport = data;
+    showWeekConfirm(analysis);
+    return { pending: true };
+  }
+
+  // Kein Konflikt → direkt anwenden
+  return applyWeekImport(data);
+}
+
+function applyWeekImport(data){
+  const result = mergeWeekFileIntoHistory(data);
+  const today = todayKey();
+  const todayInFile = !!(data.days && data.days[today]);
+  const todayLoaded = todayInFile ? loadTodayAsActiveState() : false;
+  return {
+    kw: data.kw, year: data.year,
+    fresh: result.fresh, identical: result.identical, changed: result.changed,
+    todayInFile, todayLoaded
+  };
+}
+
+function showWeekConfirm(analysis){
+  const banner = document.getElementById('weekConfirm');
+  const text = document.getElementById('weekConfirmText');
+  const dates = analysis.changed.sort();
+  const dateList = dates.map(d=>{
+    const [y,m,day] = d.split('-');
+    return `${day}.${m}.${y}`;
+  }).join(', ');
+  text.innerHTML = `<strong>Achtung:</strong> ${dates.length} Tag${dates.length===1?'':'e'} mit abweichenden Werten wird überschrieben.`
+    + `<div class="dates">${dateList}</div>`;
+  banner.classList.add('show');
+}
+
+function confirmWeekImport(){
+  const data = pendingWeekImport;
+  pendingWeekImport = null;
+  document.getElementById('weekConfirm').classList.remove('show');
+  if(!data) return;
+  const res = applyWeekImport(data);
+  renderWeekSummary(res);
+  renderWeekView();
+}
+
+function cancelWeekImport(){
+  pendingWeekImport = null;
+  document.getElementById('weekConfirm').classList.remove('show');
+  const sum = document.getElementById('weekSummary');
+  sum.innerHTML = 'Import abgebrochen. Keine Änderungen an der Historie.';
+}
+
+function renderWeekSummary(res){
+  const parts = [];
+  if(res){
+    if(res.error){
+      document.getElementById('weekSummary').innerHTML =
+        `<span class="err">✗ Import fehlgeschlagen: ${escapeHtml(res.error)}</span>`;
+      document.getElementById('weekErrList').innerHTML = '';
+      return;
+    }
+    if(res.pending){ return; } // Banner ist sichtbar, keine Summary updaten
+    parts.push(`<span class="num">KW ${String(res.kw).padStart(2,'0')} / ${res.year}</span> geladen`);
+    if(res.fresh>0)     parts.push(`<span class="num">${res.fresh}</span> neu`);
+    if(res.identical>0) parts.push(`<span class="num">${res.identical}</span> unverändert`);
+    if(res.changed>0)   parts.push(`<span class="num">${res.changed}</span> überschrieben`);
+    if(res.todayInFile){
+      parts.push(res.todayLoaded ? `heutiger Tag als aktiver Stand geladen`
+                                  : `heutiger Tag nicht geladen (Projektnamen passen nicht)`);
+    }
+    parts.push(`Historie: <span class="num">${Object.keys(history).length}</span> Tag${Object.keys(history).length===1?'':'e'}`);
+    document.getElementById('weekSummary').innerHTML = parts.join(' · ');
+    document.getElementById('weekErrList').innerHTML = '';
+  } else {
+    const n = Object.keys(history).length;
+    document.getElementById('weekSummary').innerHTML =
+      n===0 ? 'Noch keine Tage in der Historie. Buche Zeiten oder lade einen Logbucheintrag.'
+            : `Historie: <span class="num">${n}</span> Tag${n===1?'':'e'} · Heutiger Tag wird laufend aktualisiert.`;
+    document.getElementById('weekErrList').innerHTML = '';
+  }
+}
+
+function fmtDayCell(sec){
+  if(sec === 0) return '<span class="zero">—</span>';
+  return `<span class="rounded">${secToHH00(sec)}</span><span class="actual">(${secToHMM(sec)})</span>`;
+}
+function fmtSumCell(actualSum, roundedSum){
+  if(actualSum === 0 && roundedSum === 0) return '<span class="zero">—</span>';
+  return `<span class="rounded">${secToHH00(roundedSum)}</span><span class="actual">(${secToHMM(actualSum)})</span>`;
+}
+
+// Gibt Mo–Fr der ISO-Woche zurück, in der dateStr liegt.
+function getWeekMondayToFriday(dateStr){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m-1, d));
+  const dow = dt.getUTCDay() || 7; // 1=Mo..7=So
+  const result = [];
+  for(let i=0; i<5; i++){
+    const day = new Date(dt);
+    day.setUTCDate(dt.getUTCDate() - (dow-1) + i);
+    result.push(day.getUTCFullYear()+'-'+String(day.getUTCMonth()+1).padStart(2,'0')+'-'+String(day.getUTCDate()).padStart(2,'0'));
+  }
+  return result;
+}
+
+// Legt sofortige 0-Stubs für alle Werktage Mo–gestern der laufenden KW an,
+// falls noch kein Eintrag vorhanden.
+function ensureCurrentWeekStubs(){
+  const today = todayKey();
+  let changed = false;
+  for(const dateStr of getWeekMondayToFriday(today)){
+    if(dateStr >= today) break;
+    if(!history[dateStr]){
+      history[dateStr] = { totalSec:0, projects:{}, arbeitsbeginn:'', feierabend:'', pausen:[] };
+      changed = true;
+    }
+  }
+  if(changed){ dirtyHistory=true; flushHistory(); }
+}
+
+function renderWeekView(){
+  ensureCurrentWeekStubs();
+
+  const wrap = document.getElementById('weekTableWrap');
+  const today = todayKey();
+  const dates = Object.keys(history).sort();
+  renderWeekSummary(null);
+
+  // Wochengruppen aus History aufbauen
+  const weekGroups = [];
+  let cur = null;
+  for(const d of dates){
+    const w = isoWeek(d); const k = isoKey(w);
+    if(!cur || isoKey(cur.weekObj) !== k){ cur = { weekObj:w, key:k, dates:[], virtualDates:[] }; weekGroups.push(cur); }
+    cur.dates.push(d);
+  }
+
+  // Laufende KW: immer Mo–Fr; zukünftige Tage als virtuelle Spalten
+  const todayWeekKey = isoKey(isoWeek(today));
+  let curGroup = weekGroups.find(g => isoKey(g.weekObj) === todayWeekKey);
+  if(!curGroup){
+    curGroup = { weekObj:isoWeek(today), key:todayWeekKey, dates:[], virtualDates:[] };
+    weekGroups.push(curGroup);
+    weekGroups.sort((a,b) => a.key - b.key);
+  }
+  curGroup.virtualDates = getWeekMondayToFriday(today).filter(d => d > today);
+
+  // allDates = real + virtual, chronologisch
+  for(const g of weekGroups){
+    g.allDates = [...g.dates, ...(g.virtualDates||[])].sort();
+  }
+
+  if(weekGroups.every(g => g.allDates.length === 0)){
+    wrap.innerHTML = '<div class="week-placeholder">Noch keine Daten vorhanden. Buche Zeiten in der Erfassung oder importiere TXT-Dateien.</div>';
+    return;
+  }
+
+  const projSet = new Set();
+  for(const data of Object.values(history))
+    for(const p of Object.keys(data.projects||{})) projSet.add(p);
+  const projNames = [...projSet].sort((a,b)=>a.localeCompare(b,'de',{sensitivity:'base'}));
+
+  let html = '<table><thead>';
+  html += '<tr><th class="project-head" rowspan="2">Projekt</th>';
+  for(const g of weekGroups) html += `<th class="kw-head" colspan="${g.allDates.length + 1}">${isoLabel(g.weekObj)}</th>`;
+  html += '</tr><tr>';
+  for(const g of weekGroups){
+    const virtSet = new Set(g.virtualDates||[]);
+    for(const d of g.allDates){
+      const isVirtual = virtSet.has(d);
+      const isToday   = d === today;
+      const di = dayInfo(d);
+      let cls = 'day-head', handler = '', tt = '';
+      if(isToday){
+        cls += ' today';
+        tt = ' title="Heute kann im Erfassungs-Tab bearbeitet werden"';
+      } else if(isVirtual){
+        cls += ' clickable virtual-day';
+        handler = ` onclick="openDayEdit('${d}')"`;
+        tt = ' title="Klicken zum Anlegen"';
+      } else {
+        cls += ' clickable';
+        handler = ` onclick="openDayEdit('${d}')"`;
+        tt = ' title="Klicken zum Bearbeiten"';
+      }
+      html += `<th class="${cls}"${handler}${tt}>${di.name}<span class="ddmm">${di.ddmm}</span></th>`;
+    }
+    html += `<th class="kw-sum-head">Σ KW</th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  const colRounded = new Map();
+  const colActual  = new Map();
+  for(const p of projNames){
+    html += `<tr><td class="project-name">${escapeHtml(p)}</td>`;
+    for(const g of weekGroups){
+      const virtSet = new Set(g.virtualDates||[]);
+      let kwRounded = 0, kwActual = 0, first = true;
+      for(const d of g.allDates){
+        const isVirtual = virtSet.has(d);
+        const cls = [(first?'kw-start':''), (d===today?'today':'')].filter(Boolean).join(' ');
+        if(isVirtual){
+          html += `<td class="${cls}"><span class="zero">—</span></td>`;
+        } else {
+          const sec = (history[d]?.projects?.[p]) || 0;
+          const rounded = Math.round(sec/3600)*3600;
+          kwRounded += rounded; kwActual += sec;
+          colRounded.set(d, (colRounded.get(d)||0) + rounded);
+          colActual .set(d, (colActual .get(d)||0) + sec);
+          html += `<td class="${cls}">${fmtDayCell(sec)}</td>`;
+        }
+        first = false;
+      }
+      const kwKey = 'KW_'+g.key;
+      colRounded.set(kwKey, (colRounded.get(kwKey)||0) + kwRounded);
+      colActual .set(kwKey, (colActual .get(kwKey)||0) + kwActual);
+      html += `<td class="kw-sum">${fmtSumCell(kwActual, kwRounded)}</td>`;
+    }
+    html += '</tr>';
+  }
+
+  html += '<tr class="foot-row"><td class="project-name">Summe</td>';
+  for(const g of weekGroups){
+    const virtSet = new Set(g.virtualDates||[]);
+    let first = true;
+    for(const d of g.allDates){
+      const isVirtual = virtSet.has(d);
+      const cls = [(first?'kw-start':''), (d===today?'today':'')].filter(Boolean).join(' ');
+      if(isVirtual){
+        html += `<td class="${cls}"><span class="zero">—</span></td>`;
+      } else {
+        html += `<td class="${cls}">${fmtSumCell(colActual.get(d)||0, colRounded.get(d)||0)}</td>`;
+      }
+      first = false;
+    }
+    const kwKey = 'KW_'+g.key;
+    html += `<td class="kw-sum grand">${fmtSumCell(colActual.get(kwKey)||0, colRounded.get(kwKey)||0)}</td>`;
+  }
+  html += '</tr></tbody></table>';
+  wrap.innerHTML = html;
+}
+
+document.getElementById('weekFileInp').addEventListener('change', async (e)=>{
+  if(!e.target.files.length) return;
+  const res = await handleWeekFile(e.target.files[0]);
+  renderWeekSummary(res);
+  renderWeekView();
+  e.target.value = '';
+});
+
+// ═══════════════════════════════════════════════════════════

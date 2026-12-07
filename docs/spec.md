@@ -1,0 +1,285 @@
+# Captain's Log – Anforderungen
+
+_Stand: Version 1.0.0 (07.12.2026). Maßgeblich ist der umgesetzte Code; dieses
+Dokument beschreibt ihn. Abweichungen zwischen Code und Dokument sind als
+Fehler im Dokument zu behandeln, sofern nicht in `stand.md` anders vermerkt._
+
+## 1. Zweck und Nutzungskontext
+
+Persönliches Werkzeug zur Erfassung von Arbeitszeit und Projektzeiten über den
+Arbeitstag. Die erfassten Projektstunden werden anschließend manuell in ein
+Zeiterfassungssystem des Arbeitgebers übertragen; dafür liefert die
+Wochenübersicht auf volle Stunden gerundete Werte neben den tatsächlichen.
+
+Ein Nutzer, ein Rechner, ein Browserprofil.
+
+## 2. Rahmenbedingungen
+
+| Bereich | Festlegung |
+|---|---|
+| Plattform | Chrome unter Windows 11 (Desktop). Mobilbetrieb ist keine Zielplattform mehr. |
+| Auslieferung | Lokale Dateien, Aufruf per Doppelklick (`file://`), kein Server, kein Build |
+| Abhängigkeiten | Keine. Vanilla HTML/CSS/JS. Neue Bibliotheken nur nach ausdrücklicher Zustimmung. |
+| Module | Keine ES-Module (unter `file://` blockiert); klassische `<script src>` |
+| Netzwerk | Offline, keine Telemetrie |
+| Datenhaltung | `localStorage`, Sicherung über JSON-Export |
+| Sprache | Oberfläche deutsch |
+| Gestaltung | Dunkles Theme (Hintergrund `#111`), dunkelrote Akzente (`#4a0000`, `#6a0000`, `#c41010`), Schrift Segoe UI, max. Inhaltsbreite 440 px (Wochenübersicht breiter). Stil einheitlich mit den übrigen Apps des Autors. |
+| Name | „Captain's Log" (Titel, Tab-Titel, H1); Startbildschirm-Icon 🖖 |
+
+## 3. Funktionen
+
+### 3.1 Startbildschirm
+
+- Erscheint nur, wenn keine Konfiguration im `localStorage` liegt.
+- **„📂 Logbuch laden (.json)"**: liest eine Export- oder Wochendatei.
+  - Projekte = alle in der Datei vorkommenden Projektnamen außer „Ungebucht",
+    alphabetisch (deutsch, ohne Groß-/Kleinschreibung), höchstens 9.
+  - Sollzeit aus der Datei (`sollSec`), sonst 8 h.
+  - Alle Tage der Datei werden in die Historie übernommen.
+  - Bei Fehler: Meldung, danach Start mit Standard.
+- **„Mit Standard starten"**: Projekte „Projekt 1–3", Sollzeit 8 h.
+- Danach direkter Start ohne Startbildschirm, solange die Konfiguration existiert.
+
+### 3.2 Tab „Erfassung"
+
+**Gesamtanzeige „Gebuchte Gesamtzeit"**
+- Mit Arbeitsbeginn: Netto-Anwesenheit (siehe 4.1).
+- Ohne Arbeitsbeginn: Summe aller Zähler.
+
+**Projekt-Buttons** (Reihenfolge fest)
+1. „Ungebucht" (Index 0, fest, grau)
+2. „☕ Pause" (Pseudo-Button, grün, kein eigener Zähler-Slot)
+3. Eigene Projekte (1–9, dunkelrot)
+
+- Es läuft immer genau ein Zähler (aktiver Button hervorgehoben) – außer während
+  einer Pause, dann läuft keiner.
+- Klick auf ein Projekt: wechselt den aktiven Zähler; eine laufende Pause wird
+  dabei mit der aktuellen Uhrzeit geschlossen.
+- Klick auf Pause:
+  - Ohne Arbeitsbeginn wird dieser automatisch auf jetzt gesetzt.
+  - Offene Pausen werden geschlossen.
+  - War die Pause aktiv → Pause endet, kein neuer Eintrag.
+  - Sonst → neue Pause „von jetzt" wird eröffnet, Pause wird aktiv.
+- Start ist immer „Ungebucht" aktiv.
+
+**Zeitkorrektur (✎ je Projekt)**
+- Fenster mit Zeiteingabe (Vorgabe 00:15), Buttons „+ addieren" / „− abziehen",
+  mehrfach anwendbar; Anzeige Aktuell / Vorschau / aufgelaufene Änderung.
+- Ergebnis wird nie negativ (Begrenzung auf 0).
+- Wirksam erst mit „Übernehmen".
+- Für „Ungebucht" gesperrt, sobald ein Arbeitsbeginn gesetzt ist (Wert ist dann
+  abgeleitet).
+
+**Button Arbeitsbeginn/Feierabend**
+- Ohne Arbeitsbeginn: „▶ Arbeitsbeginn setzen" (setzt jetzt, HH:MM).
+- Mit Arbeitsbeginn, ohne Feierabend: „⏹ Feierabend setzen" (setzt jetzt).
+- Beides gesetzt: deaktiviert, zeigt beide Uhrzeiten.
+
+**Pomodoro**
+- Phasen: Fokus (Vorgabe 25 min), kurze Pause (5 min), lange Pause (15 min);
+  lange Pause nach N Fokusblöcken (Vorgabe 4).
+- Einstellbereiche: Fokus 1–99, kurze Pause 1–30, lange Pause 1–60 min,
+  Zyklen 1–10.
+- Ring-Anzeige mit Fortschritt; Klick auf den Ring startet/pausiert.
+- Ton am Phasenende (880 Hz, 0,7 s, abschaltbar).
+- Auto-Start der nächsten Phase (abschaltbar, Vorgabe aus). Ohne Auto-Start
+  hält der Timer nach Phasenende an.
+- Warteschlange: aktuelle Phase bis einschließlich nächster langer Pause.
+  Klick auf einen späteren Eintrag → Rückfrage → Sprung dorthin (gestoppt).
+- „↺ Timer zurücksetzen": aktuelle Phase auf Startwert, gestoppt, Zyklus bleibt.
+- „↺ Zyklus-Neustart": Phase Fokus, Zyklus 1, gestoppt.
+- Pomodoro ist unabhängig von den Projekt-Zählern (kein automatischer
+  Projektwechsel).
+- Pomodoro-Einstellungen werden nicht gespeichert (siehe `stand.md`).
+
+### 3.3 Tab „Arbeitszeit"
+
+- Eingaben: Sollarbeitszeit (Vorgabe 08:00, wird gespeichert), Arbeitsbeginn,
+  Feierabend (mit „↺" zurücknehmbar), Pausenliste (Von/Bis, „+ Pause", ✕).
+  Eine Pause ohne „Bis" gilt als laufend.
+- Ausgaben (erst mit Arbeitsbeginn):
+  - **Sollzeit-basiert:** Feierabend-Uhrzeit, Restzeit bzw. „Feierabend
+    überschritten", Hinweis zur gesetzlichen Mindestpause.
+  - **Feierabend-Tabelle (informativ):** Uhrzeiten für 6 h, 9 h, 10 h Arbeit.
+  - **Status:** eingetragene Pause (inkl. laufender), Netto-Anwesenheit.
+- Feierabend setzen friert alle Zähler ein; Zurücknehmen lässt sie
+  weiterlaufen.
+
+### 3.4 Tab „Wochenübersicht"
+
+- Tabelle: Zeilen = alle je in der Historie gebuchten Projektnamen
+  (alphabetisch), Spalten = Tage gruppiert nach ISO-KW, je KW eine Summenspalte
+  „Σ KW", Fußzeile „Summe".
+- Zelle: gerundeter Wert `HH:00` und tatsächlicher Wert `(H:MM)`; 0 → „—".
+- Spalten:
+  - Vergangene KW: nur Tage mit Historieneintrag.
+  - Laufende KW: immer Mo–Fr. Mo–gestern ohne Eintrag erhalten beim Anzeigen
+    sofort einen gespeicherten 0-Eintrag. Heute ist hervorgehoben und nicht
+    anklickbar. Morgen–Fr erscheinen als virtuelle, ausgegraute Spalten.
+- Klick auf einen Tageskopf (außer heute) öffnet „Tag bearbeiten" (3.6).
+- Aktualisierung alle 4 s, solange der Tab sichtbar ist.
+- **„📂 Logbuch importieren"**: Import nach Regeln in Abschnitt 6.
+- **„💾 Logbuch exportieren"**: Vollexport der gesamten Historie
+  (`captains_log_export_JJJJ-MM-TT.json`).
+
+### 3.5 Tab „Einstellungen"
+
+- Anzahl eigener Projekte 1–9; Namen bis 28 Zeichen, leer → „Projekt n".
+- Reihenfolge per ↑/↓; die heute bereits gebuchte Zeit wandert mit.
+- „💾 Projekteinstellungen speichern" übernimmt Namen, Anzahl, Reihenfolge.
+  Umbenennen wirkt nur auf den heutigen Tag; frühere Tage behalten den alten
+  Namen (erscheint in der Wochenübersicht als eigene Zeile).
+- **Historie aufräumen:** Liste aller KW (Tage, Stunden), laufende KW gesperrt;
+  ausgewählte Wochen nach Rückfrage löschen.
+- **Gefahrenzone:** „🗑 App komplett zurücksetzen" nach Rückfrage – löscht alle
+  Captain's-Log-Schlüssel (inkl. Altschlüssel) und lädt neu.
+- **Über diese App:** Version, Stand, Autor, Hinweis Offline/Telemetrie,
+  verwendete Speicherschlüssel.
+
+### 3.6 Fenster „Tag bearbeiten"
+
+- Für jeden Tag außer heute (heute wird in der Erfassung bearbeitet), auch für
+  virtuelle Zukunftstage.
+- Felder: Projektzeiten (+/− mit Zeiteingabe, Vorgabe 00:15), Arbeitsbeginn,
+  Feierabend, Pausen.
+- Angezeigt werden die Projekte der aktuellen Konfiguration; weitere Projekte
+  des Tages bleiben erhalten und zählen zur Gesamtzeit.
+- „Ungebucht": mit Arbeitsbeginn **und** Feierabend berechnet und
+  schreibgeschützt (Anzeige rot, wenn negativ). Fehlt eines davon, soll
+  „Ungebucht" wie ein Projekt editierbar sein (derzeit nicht funktionsfähig,
+  siehe `stand.md`).
+- Gesamtzeit = Summe aller Projektzeiten des Tages.
+- „Übernehmen" schreibt den Tag (legt ihn bei Bedarf an).
+
+### 3.7 Tastatur
+
+- `Esc`: schließt bzw. bricht ab – Zeitkorrektur, Tag bearbeiten, Rückfragen
+  (Reset, Pomodoro-Sprung, Import, Historie löschen).
+- `Enter`: übernimmt im geöffneten Fenster (Zeitkorrektur, Tag bearbeiten).
+
+## 4. Rechenregeln
+
+### 4.1 Netto-Anwesenheit
+
+```
+Referenz      = Feierabend, falls gesetzt, sonst aktuelle Uhrzeit
+Pausensumme   = Σ (Bis − Von) geschlossener Pausen
+              + (Referenz − Von) der laufenden Pause
+Anwesenheit   = Referenz − Arbeitsbeginn − Pausensumme
+```
+
+### 4.2 Ungebucht-Modell
+
+| Zustand | Wert „Ungebucht" | Gesamtzeit |
+|---|---|---|
+| Mit Arbeitsbeginn | `Anwesenheit − Σ eigene Projekte` (abgeleitet, darf negativ sein) | Anwesenheit |
+| Ohne Arbeitsbeginn | eigener Stoppuhr-Zähler | Summe aller Zähler |
+
+- Negative Werte werden angezeigt (mit „−"), gespeichert wird `max(0, Wert)`.
+- Mit Feierabend friert der Wert ein (Referenz fest, kein Zähler läuft weiter).
+- Manuelle Korrektur von „Ungebucht" ist nur ohne Arbeitsbeginn möglich;
+  Korrekturen erfolgen sonst über die eigenen Projekte.
+
+### 4.3 Gesetzliche Mindestpause (ArbZG, gestuft)
+
+| Arbeitszeit | Mindestpause |
+|---|---|
+| bis 6 h | 0 min |
+| über 6 h bis 9 h | 30 min |
+| über 9 h | 45 min |
+
+### 4.4 Feierabend-Prognose
+
+```
+Feierabend (Soll) = Arbeitsbeginn + Sollzeit + max(Pausensumme, Mindestpause(Sollzeit))
+Stufe n h         = Arbeitsbeginn + n h      + max(Pausensumme, Mindestpause(n h))
+Restzeit          = Feierabend − Referenz
+```
+Ist ein Feierabend eingetragen, wird dieser statt der Prognose angezeigt.
+
+### 4.5 Rundung in der Wochenübersicht
+
+- Tageswert je Projekt: kaufmännisch auf volle Stunden (`round(sek / 3600)`).
+- KW-Summe und Fußzeile: Summe der **gerundeten** Tageswerte; daneben die
+  Summe der tatsächlichen Werte.
+
+## 5. Datenformate
+
+### 5.1 Konfiguration (`captains_log_config_v1`)
+
+```json
+{ "projects": ["Projekt A", "Projekt B"], "sollSec": 28800 }
+```
+`projects` enthält nur die eigenen Projekte (ohne „Ungebucht").
+
+### 5.2 Tageseintrag (in `captains_log_history_v1`)
+
+```json
+{
+  "2026-12-07": {
+    "totalSec": 27000,
+    "projects": { "Ungebucht": 1800, "Projekt A": 25200 },
+    "arbeitsbeginn": "07:30",
+    "feierabend": "16:00",
+    "pausen": [ { "von": "12:00", "bis": "12:30" } ]
+  }
+}
+```
+- Schlüssel: lokales Datum `JJJJ-MM-TT`.
+- Uhrzeiten `HH:MM`, leer = nicht gesetzt; `bis` leer = laufende Pause.
+- `projects` speichert Sekunden je Projektname.
+
+### 5.3 Exportdatei
+
+```json
+{
+  "version": 1,
+  "type": "captains_log_full",
+  "exportedAt": "2026-12-07T15:00:00.000Z",
+  "sollSec": 28800,
+  "days": { "JJJJ-MM-TT": { "…": "Tageseintrag wie 5.2" } }
+}
+```
+
+Ältere Wochendateien (`log_KWxx_jjjj.json`, mit `kw`, `year`, optional
+`sollSec`) sind kompatibel: gültig ist jede Datei mit `version: 1` und einem
+Objekt `days`.
+
+## 6. Import-Regeln
+
+1. Prüfen: gültiges JSON, `version === 1`, `days` vorhanden.
+2. Analyse je Tag: **neu** (nicht in Historie), **unverändert** (alle Felder
+   gleich: `totalSec`, `arbeitsbeginn`, `feierabend`, `pausen`, `projects`),
+   **abweichend**.
+3. Gibt es abweichende Tage: Rückfrage-Banner mit Datumsliste; „Ja,
+   überschreiben" oder „Abbrechen". Sonst direkter Import.
+4. Import überschreibt die betroffenen Tage vollständig.
+5. Enthält die Datei den heutigen Tag, wird er als aktiver Stand geladen,
+   sofern alle Projektnamen zur Konfiguration passen.
+6. Meldung: „x neu · y unverändert · z überschrieben", Anzahl Tage der Historie.
+
+## 7. Speicherzeitpunkte
+
+Der heutige Tag wird in die Historie geschrieben und gespeichert bei:
+Projektwechsel, Pausenänderung, Zeitkorrektur, Änderung von Arbeitsbeginn oder
+Feierabend, Speichern der Einstellungen, Wechsel in die Wochenübersicht,
+Export, Import sowie zusätzlich alle 60 s.
+
+## 8. Migration
+
+Beim Start werden Daten unter den Altschlüsseln `zeiterfassung_history_v1` /
+`zeiterfassung_config_v1` einmalig übernommen (sofern die neuen Schlüssel leer
+sind); die Altschlüssel werden bei jedem Start entfernt.
+
+## 9. Nicht-Ziele
+
+- Kein Server, keine Synchronisation, keine Mehrbenutzung.
+- Kein Mobilbetrieb.
+- Keine Kopplung von Pomodoro und Projekt-Zählern.
+- Kein Wochenende in der Vorschau der laufenden KW (nur Mo–Fr; an Wochenenden
+  gebuchte Tage erscheinen trotzdem).
+
+## 10. Vorgemerkte Anforderungen
+
+Keine.

@@ -1,0 +1,81 @@
+# Captain's Log – Stand
+
+_Stand: 07.12.2026 · Version 1.0.0 · Git-Tag `v1.0.0`_
+
+## Aktueller Zustand
+
+Funktionsfähig und im täglichen Einsatz (Chrome, Windows 11). Funktionsumfang
+siehe `spec.md`, Aufbau siehe `architektur.md`.
+
+## Entwicklungsverlauf
+
+| Zeitraum | Schritt |
+|---|---|
+| April 2026 | Erste Fassung „Zeiterfassung" als einzelne HTML-Datei: Projekt-Buttons mit Zeitstempel-Zählern, Zeitkorrektur, Pomodoro, Arbeitszeit mit Pflichtpausen-Logik, JSON-Konfiguration. Begleitwerkzeug „Wochenzusammenfassung" (eigene Datei, nicht Teil dieses Repos). |
+| April–Mai 2026 | Umbenennung zu „Captain's Log" (Turns D–J): Startbildschirm, Config-Persistenz, neue Speicherschlüssel mit Migration, Import-Vergleichslogik mit Rückfrage, Kontrastanhebung, „Ungebucht" als fester Zähler, Pause-Pseudo-Button, Feierabend-Feld, Vollexport/-import, Historie aufräumen, Tag bearbeiten, Projekt-Sortierung. Version 0.9.1 (11.05.2026). |
+| Juni 2026 | Aufteilung in 11 Dateien (verhaltensneutral, 125/125 Funktionen erhalten). Ungebucht-Modell als abgeleiteter Restwert. Wochenübersicht der laufenden KW immer Mo–Fr mit 0-Einträgen und virtuellen Zukunftstagen. |
+| 07.12.2026 | Umzug in dieses Repository. Haupt-HTML umbenannt in `index.html`, Version 1.0.0. Dokumentation (`README.md`, `docs/`) aus Code und Entwicklungschats neu erstellt. |
+
+## Entscheidungen
+
+- **Code ist Master.** Bei Widersprüchen zwischen früheren Notizen und Code
+  gilt der Code; die Dokumentation wurde daran ausgerichtet.
+- **Pomodoro-Buttons** „Timer zurücksetzen" und „Zyklus-Neustart" sind
+  umgesetzt (frühere Notizen führten sie widersprüchlich als offen bzw.
+  gestrichen).
+- **Gesetzliche Mindestpause gestuft** (über 6 h 30 min, über 9 h 45 min).
+  Eine frühere Fassung staffelte zwischen 6:00 und 6:30 minutengenau.
+- **Mobilbetrieb entfällt**; deshalb ist die Aufteilung in mehrere Dateien
+  zulässig.
+- **Keine ES-Module** wegen `file://`.
+- **Benutzerhandbuch** (`Benutzerhandbuch.md`) ist nicht Teil des Repos und
+  entspricht dem Stand vor Juni 2026. Aktualisierung nur auf ausdrückliche
+  Anweisung.
+- **Keine Lizenz** (alle Rechte vorbehalten).
+
+## Bekannte Punkte (aus Code-Review beim Umzug, nicht behoben)
+
+Jeder Punkt ist eine eigene Aufgabe (Fehlerbehebung bzw. Anforderung klären,
+danach Umsetzung).
+
+1. **Import-Meldung bei Vollexport:** `renderWeekSummary` zeigt
+   „KW undefined / undefined", weil Vollexporte keine Felder `kw`/`year`
+   haben (`ze-week.js`, `applyWeekImport` / `renderWeekSummary`).
+2. **Tag bearbeiten – Ungebucht nicht editierbar ohne Beginn/Ende:** Die
+   +/−-Buttons erscheinen, `dayEditApplyOp` bricht für Slot 0 aber immer ab.
+   Laut Anforderung soll Ungebucht ohne Arbeitsbeginn oder Feierabend wie ein
+   Projekt editierbar sein (`ze-dayedit.js`).
+3. **`loadTodayAsActiveState` (Import des heutigen Tages):** bricht ab, wenn
+   ein Projektname nicht in der Konfiguration steht (anders als
+   `restoreTodayFromHistory`, das überspringt); stellt Feierabend und
+   `pauseActive` nicht wieder her (`ze-az.js`).
+4. **Tageswechsel bei geöffneter App** (aus Codeanalyse, nicht getestet):
+   Zähler, Arbeitsbeginn und Pausen werden um Mitternacht nicht
+   zurückgesetzt; `updateHistoryForToday()` schreibt die Werte dann unter dem
+   neuen Datum.
+5. **Pomodoro-Einstellungen werden nicht gespeichert:** Config enthält nur
+   Projekte und Sollzeit; nach Neuladen gelten die Standardwerte. Klären, ob
+   gewollt.
+6. **Veralteter Text:** Platzhalter der Wochenübersicht nennt noch
+   „TXT-Dateien" (`ze-week.js`, `renderWeekView`).
+7. **Ungenutzter Code:**
+   - JS: `APP_VERSION` (About-Box fest im HTML), `PAUSE_IDX`,
+     `daysEqualField()`, `queueItemDurationMs()`
+   - HTML: `#exportMsg`, `#dayEditTotalBox` (ID ungenutzt)
+   - CSS: `.total-diff*`, `.pomo-interrupt-hint`, `.import-export-row`,
+     `.ctrl-grid`, `.az-result-val.highlight`
+8. **Doppelte ISO-Wochen-Berechnung:** `isoWeek()` (`ze-week.js`) und
+   `isoWeekWithMonday()` (`ze-az.js`).
+9. **Abhängigkeit über die Ladereihenfolge:** `escapeHtml()` liegt in
+   `ze-week.js`, wird aber in `ze-az.js` benutzt (funktioniert nur, weil erst
+   zur Laufzeit aufgerufen). Kandidat für `ze-timer.js` (Helfer).
+
+## Nächste Schritte
+
+Nicht festgelegt. Vorschlag: Punkte 1–3 als Fehlerbehebungen, Punkt 5 als
+Anforderungsklärung, Punkte 6–9 als gemeinsame Aufräumaufgabe.
+
+## Pflege dieses Dokuments
+
+Nach jeder Aufgabe: erledigte Punkte verschieben, neue Befunde ergänzen,
+Datum und Version oben anpassen.
