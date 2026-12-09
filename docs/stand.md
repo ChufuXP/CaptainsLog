@@ -65,6 +65,15 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 10. **Git-Tags fehlen:** `v1.0.0` wurde in README und diesem Dokument genannt
     (Angabe am 09.12.2026 entfernt), existiert im Repository aber nicht;
     auch für spätere Versionen gibt es keine Tags.
+12. **Projekt zählt nach Feierabend weiter** (im Test bestätigt, 09.12.2026):
+    `freezeIfFeierabend()` ruft in jedem Takt `commitActive()` auf und bucht
+    so die seit dem letzten Takt vergangene Zeit auf das aktive Projekt
+    (`ze-settings.js`). Mit Arbeitsbeginn fällt es bei „Ungebucht" nicht auf
+    (abgeleitet), bei eigenen Projekten schon.
+13. **Ungebucht läuft am neuen Tag ab 00:00** (Folge von Punkt 4): Bleibt der
+    Rechner über Nacht wach und die App offen, zählt „Ungebucht" ohne
+    Arbeitsbeginn ab Mitternacht. Klären, ob der Zähler erst mit der ersten
+    Bedienung starten soll.
 11. **Version an drei Stellen:** `APP_VERSION` (`ze-storage.js`), About-Box
     (`index.html`, fest) und Dokumentation.
 
