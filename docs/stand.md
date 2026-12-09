@@ -106,8 +106,8 @@ Derzeit keine offenen Punkte.
 ## Nächste Schritte
 
 Alle Punkte aus dem Code-Review und die Befunde 12–13 sind erledigt.
-GitHub Pages: für den Test von 1.3.0 vorübergehend auf `main` gestellt;
-nach dem Release wieder auf `release` / Root umstellen (durch Maik).
+GitHub Pages veröffentlicht aus `release` / Root (nach dem Test von 1.3.0
+von Maik zurückgestellt und bestätigt). Keine weiteren Schritte festgelegt.
 
 ## Unveröffentlicht
 
