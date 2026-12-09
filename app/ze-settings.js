@@ -38,7 +38,7 @@ function moveProject(i, dir){
   renderSettingsUI();
 }
 function readTempInputs(){ for(let i=0;i<settCount;i++){const v=document.getElementById('si'+i)?.value;if(v!==undefined)tempLabels[i]=v;} }
-function changeSettCount(d){ readTempInputs(); settCount=Math.max(1,Math.min(9,settCount+d)); renderSettingsUI(); }
+function changeSettCount(d){ readTempInputs(); settCount=Math.max(1,settCount+d); renderSettingsUI(); }
 
 function saveSettings(){
   readTempInputs(); commitActive();

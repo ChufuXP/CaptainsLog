@@ -8,8 +8,8 @@ Build oder externe Abhängigkeiten. Oberfläche deutsch.
 
 ## Funktionen
 
-- **Erfassung:** Projekt-Buttons (fest: „Ungebucht", „☕ Pause"; dazu bis zu
-  9 eigene Projekte), Live-Zähler, Zeitkorrektur je Projekt (+/−),
+- **Erfassung:** Projekt-Buttons (fest: „Ungebucht", „☕ Pause"; dazu beliebig
+  viele eigene Projekte), Live-Zähler, Zeitkorrektur je Projekt (+/−),
   kombinierter Button Arbeitsbeginn/Feierabend, Pomodoro mit Warteschlange,
   Timer-Reset und Zyklus-Neustart
 - **Arbeitszeit:** Sollarbeitszeit, Arbeitsbeginn, Feierabend, Pausenliste,

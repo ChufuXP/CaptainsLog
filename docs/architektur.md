@@ -315,7 +315,7 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 | `renderSettingsUI()` | Projektzeilen mit ↑/↓ |
 | `moveProject(i, dir)` | Reihenfolge tauschen (inkl. Zählerständen) |
 | `readTempInputs()` | Eingabefelder in Entwurf übernehmen |
-| `changeSettCount(d)` | Anzahl 1–9 |
+| `changeSettCount(d)` | Anzahl ändern (mindestens 1, ohne Obergrenze) |
 | `saveSettings()` | Entwurf übernehmen, Buttons neu aufbauen, speichern |
 | `onSollInput()` | Sollzeit übernehmen und speichern |
 | `onAzStartChange()` / `onAzEndChange()` | Handler Arbeitsbeginn/Feierabend |

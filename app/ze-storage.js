@@ -52,7 +52,7 @@ function loadConfig(){
     if(!raw) return null;
     const p = JSON.parse(raw);
     if(p && Array.isArray(p.projects) && p.projects.length){
-      return { projects: p.projects.slice(0,10), sollSec: Number(p.sollSec)||8*3600 };
+      return { projects: p.projects, sollSec: Number(p.sollSec)||8*3600 };
     }
   }catch(e){}
   return null;

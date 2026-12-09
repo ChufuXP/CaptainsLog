@@ -10,7 +10,7 @@ loadHistory();
     const cfg = loadConfig();
     if(cfg){
       // cfg.projects sind die USER-Projekte (ohne Ungebucht)
-      const userProjects = cfg.projects.slice(0,9);  // max 9 + Ungebucht = 10
+      const userProjects = cfg.projects;  // keine Obergrenze
       labels = [UNBOOKED_LABEL, ...userProjects.map((p,i)=>(String(p).trim()||`Projekt ${i+1}`).slice(0,28))];
       count = labels.length;
       acc = Array(count).fill(0);
@@ -97,7 +97,7 @@ function applyWeekFileAsStartup(data){
     }
   }
   const userProjects = [...projSet].sort((a,b)=>a.localeCompare(b,'de',{sensitivity:'base'}));
-  labels = [UNBOOKED_LABEL, ...userProjects.slice(0,9).map((p,i)=>(String(p).trim()||`Projekt ${i+1}`).slice(0,28))];
+  labels = [UNBOOKED_LABEL, ...userProjects.map((p,i)=>(String(p).trim()||`Projekt ${i+1}`).slice(0,28))];
   count = labels.length;
   acc = Array(count).fill(0); accTotal = 0;
   active = 0;

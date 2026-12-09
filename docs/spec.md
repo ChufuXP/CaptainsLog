@@ -34,7 +34,7 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 - Erscheint nur, wenn keine Konfiguration im `localStorage` liegt.
 - **„📂 Logbuch laden (.json)"**: liest eine Export- oder Wochendatei.
   - Projekte = alle in der Datei vorkommenden Projektnamen außer „Ungebucht",
-    alphabetisch (deutsch, ohne Groß-/Kleinschreibung), höchstens 9.
+    alphabetisch (deutsch, ohne Groß-/Kleinschreibung), ohne Obergrenze.
   - Sollzeit aus der Datei (`sollSec`), sonst 8 h.
   - Alle Tage der Datei werden in die Historie übernommen.
   - Bei Fehler: Meldung, danach Start mit Standard.
@@ -50,7 +50,8 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 **Projekt-Buttons** (Reihenfolge fest)
 1. „Ungebucht" (Index 0, fest, grau)
 2. „☕ Pause" (Pseudo-Button, grün, kein eigener Zähler-Slot)
-3. Eigene Projekte (1–9, dunkelrot)
+3. Eigene Projekte (mindestens 1, ohne Obergrenze, dunkelrot; alle Buttons
+   untereinander, bei vielen Projekten wird die Seite länger)
 
 - Es läuft immer genau ein Zähler (aktiver Button hervorgehoben) – außer während
   einer Pause, dann läuft keiner.
@@ -125,7 +126,7 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 
 ### 3.5 Tab „Einstellungen"
 
-- Anzahl eigener Projekte 1–9; Namen bis 28 Zeichen, leer → „Projekt n".
+- Anzahl eigener Projekte: mindestens 1, ohne Obergrenze; Namen bis 28 Zeichen, leer → „Projekt n".
 - Reihenfolge per ↑/↓; die heute bereits gebuchte Zeit wandert mit.
 - „💾 Projekteinstellungen speichern" übernimmt Namen, Anzahl, Reihenfolge.
   Umbenennen wirkt nur auf den heutigen Tag; frühere Tage behalten den alten

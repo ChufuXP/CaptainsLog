@@ -74,6 +74,7 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 |---|---|---|
 | 09.12.2026 | 1 – Import-Meldung | Vollexport zeigt „Logbuch TT.MM.JJJJ – TT.MM.JJJJ geladen" statt „KW undefined / undefined". Zusätzlich behoben: Die Meldung (auch die Exportmeldung) wurde sofort von `renderWeekView()` überschrieben und war nie sichtbar; der Grundzustand der Statuszeile wird jetzt nur beim Wechsel in den Tab gesetzt. |
 | 09.12.2026 | 2 – Ungebucht in „Tag bearbeiten" | `dayEditApplyOp` sperrt Slot 0 nur noch, wenn Ungebucht aus Arbeitsbeginn und Feierabend berechnet wird; sonst wirken +/− wie bei Projekten. |
+| 09.12.2026 | Neue Anforderung – Projektanzahl | Obergrenze von 9 eigenen Projekten entfernt (Einstellungen, Laden der Config, Start mit Logbuch-Datei). Darstellung unverändert einspaltig. |
 
 ## Nächste Schritte
 
