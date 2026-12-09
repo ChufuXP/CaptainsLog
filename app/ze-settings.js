@@ -114,12 +114,13 @@ function applyFeierabend(){
   flushHistory();
 }
 
-// Prüft im Tick, ob Feierabend gesetzt ist. Wenn ja: laufenden Counter committen
-// und startTs immer auf Date.now() halten, damit elapsedNow() = 0 bleibt.
+// Prüft im Tick, ob Feierabend gesetzt ist. Wenn ja: startTs immer auf
+// Date.now() halten, damit elapsedNow() = 0 bleibt. Kein commitActive():
+// das würde die Zeit seit dem letzten Tick auf das aktive Projekt buchen.
+// (Der Stand bis zum Feierabend wird in applyFeierabend() gebucht.)
 function freezeIfFeierabend(){
   const azEnd = document.getElementById('azEnd');
   if(azEnd && azEnd.value){
-    commitActive();
     startTs = Date.now();
   }
 }

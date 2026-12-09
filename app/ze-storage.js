@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════
 // LOCALSTORAGE (Config + Historie)
 // ═══════════════════════════════════════════════════════════
-const APP_VERSION = '1.1.2';
+const APP_VERSION = '1.1.3';
 const HISTORY_KEY = 'captains_log_history_v1';
 const CONFIG_KEY  = 'captains_log_config_v1';
 const MIGRATED_KEY = 'captains_log_migrated_v1';

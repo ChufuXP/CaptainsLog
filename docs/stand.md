@@ -1,6 +1,6 @@
 # Captain's Log – Stand
 
-_Stand: 09.12.2026 · Version 1.1.2_
+_Stand: 09.12.2026 · Version 1.1.3_
 
 ## Aktueller Zustand
 
@@ -18,6 +18,7 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 | 09.12.2026 | Version 1.1.0: Punkte 1 und 2 behoben, Anzahl eigener Projekte ohne Obergrenze (Details unter „Erledigt"). |
 | 09.12.2026 | Version 1.1.1: Punkt 3 behoben. |
 | 09.12.2026 | Version 1.1.2: Punkt 4 (Tageswechsel) behoben. |
+| 09.12.2026 | Version 1.1.3: Befund 12 behoben. |
 
 ## Entscheidungen
 
@@ -65,11 +66,6 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 10. **Git-Tags fehlen:** `v1.0.0` wurde in README und diesem Dokument genannt
     (Angabe am 09.12.2026 entfernt), existiert im Repository aber nicht;
     auch für spätere Versionen gibt es keine Tags.
-12. **Projekt zählt nach Feierabend weiter** (im Test bestätigt, 09.12.2026):
-    `freezeIfFeierabend()` ruft in jedem Takt `commitActive()` auf und bucht
-    so die seit dem letzten Takt vergangene Zeit auf das aktive Projekt
-    (`ze-settings.js`). Mit Arbeitsbeginn fällt es bei „Ungebucht" nicht auf
-    (abgeleitet), bei eigenen Projekten schon.
 13. **Ungebucht läuft am neuen Tag ab 00:00** (Folge von Punkt 4): Bleibt der
     Rechner über Nacht wach und die App offen, zählt „Ungebucht" ohne
     Arbeitsbeginn ab Mitternacht. Klären, ob der Zähler erst mit der ersten
@@ -86,6 +82,7 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 | 09.12.2026 | Neue Anforderung – Projektanzahl | Obergrenze von 9 eigenen Projekten entfernt (Einstellungen, Laden der Config, Start mit Logbuch-Datei). Darstellung unverändert einspaltig. |
 | 09.12.2026 | 3 – Import des heutigen Tages (1.1.1) | Unbekannte Projektnamen werden als neue Projekte angelegt statt den Import des heutigen Tages abzubrechen (bisher gingen die Datei-Werte für heute nach spätestens 60 s verloren). Feierabend und laufende Pause werden übernommen; Arbeitsbeginn, Feierabend und Pausen ersetzen den bisherigen Stand auch, wenn sie in der Datei leer sind. |
 | 09.12.2026 | 4 – Tageswechsel (1.1.2) | Im Test bestätigt: Der neue Tag erbte Zähler und Arbeitsbeginn (Gesamtzeit negativ), dem Vortag fehlten die letzten Minuten, die Datumszeile blieb stehen. Jetzt: Vortag um 23:59 abschließen, neuer Tag leer (`spec.md` 7a). Prüfung im Takt und vor jeder Bedienung, damit der erste Klick nach dem Ruhezustand schon zum neuen Tag zählt. |
+| 09.12.2026 | 12 – Zählen nach Feierabend (1.1.3) | `freezeIfFeierabend()` hält nur noch `startTs` auf jetzt und bucht keine Zeit mehr auf das aktive Projekt. |
 
 ## Nächste Schritte
 
