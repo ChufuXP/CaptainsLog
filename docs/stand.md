@@ -96,6 +96,7 @@ Derzeit keine offenen Punkte.
 | Version | Datum | Commit (`release`) | Bemerkung |
 |---|---|---|---|
 | 1.0.0 | 07.12.2026 | `3613ea5` | Umzug in dieses Repository (nachträglich eingetragen) |
+| 1.2.1 | 09.12.2026 | `8f7611d` | Erstes Release nach dem Umzug; Test durch Maik in Chrome unter Windows 11 |
 
 ## Nächste Schritte
 
