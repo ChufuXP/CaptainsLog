@@ -39,11 +39,20 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
   entspricht dem Stand vor Juni 2026. Aktualisierung nur auf ausdrückliche
   Anweisung.
 - **Keine Lizenz** (alle Rechte vorbehalten).
-- **Versionierung** (ab 09.12.2026): Jede Änderung erhöht die Version –
-  Fehlerbehebung `x.y.Z`, neue Funktion `x.Y.0`. Zu pflegen in `APP_VERSION`
-  und `APP_DATE` (`ze-storage.js`; die About-Box liest beide), `README.md`
-  und den Köpfen von `docs/`. Jede Version erhält einen Git-Tag `vX.Y.Z`
-  (annotiert) auf ihren Commit.
+- **Versionierung und Releases** (festgelegt 09.12.2026, ersetzt die
+  vorherige Regel „jede Änderung eine Version"):
+  - Entwicklung direkt auf `main` (entspricht dem Trunk); Änderungen ohne
+    Versionserhöhung, gesammelt unter „Unveröffentlicht" in diesem Dokument.
+  - Release erst nach Test durch Maik in Chrome unter Windows 11. Dann:
+    Version erhöhen (Fehlerbehebungen `x.y.Z`, neue Funktionen `x.Y.0`) in
+    `APP_VERSION`/`APP_DATE` (`ze-storage.js`), `README.md` und den Köpfen
+    von `docs/`; Abschnitt „Unveröffentlicht" in „Erledigt" übernehmen.
+  - Danach setzt Maik lokal den annotierten Tag `vX.Y.Z` auf den
+    Release-Commit und pusht ihn (`git push origin vX.Y.Z`); die
+    Claude-Sitzung kann keine Tags pushen.
+  - Die Zwischenversionen 1.1.0–1.2.0 (alle 09.12.2026) bleiben in der
+    Historie, erhalten aber keine Tags. Getaggt werden nur `v1.0.0`
+    (`3613ea5`) und `v1.2.1`, beide nach Maiks Test von 1.2.1.
 
 ## Bekannte Punkte (aus Code-Review beim Umzug, nicht behoben)
 
@@ -51,10 +60,9 @@ Jeder Punkt ist eine eigene Aufgabe (Fehlerbehebung bzw. Anforderung klären,
 danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 „Erledigt".
 
-10. **Git-Tags fehlen auf GitHub:** Festgelegt (09.12.2026): `v1.0.0` auf
-    `3613ea5`, ab `v1.1.2` jede Version. Die Claude-Sitzung konnte Tags nicht
-    pushen (Git-Proxy lehnt Tag-Pushes ab); sie müssen lokal gesetzt und
-    gepusht werden (Befehle im Sitzungsprotokoll vom 09.12.2026).
+10. **Git-Tags fehlen auf GitHub:** Nach Maiks Test von 1.2.1 `v1.0.0` auf
+    `3613ea5` und `v1.2.1` auf den Release-Commit von 1.2.1 setzen (siehe
+    „Versionierung und Releases").
 
 ## Erledigt
 
@@ -77,7 +85,14 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 ## Nächste Schritte
 
 Die am 09.12.2026 festgelegte Reihenfolge ist abgearbeitet (Punkte 1–9,
-11–13 und Projektanzahl erledigt). Offen: Punkt 10 (Tags auf GitHub pushen).
+11–13 und Projektanzahl erledigt).
+
+1. Test von 1.2.1 durch Maik in Chrome unter Windows 11
+2. Nach Freigabe: Tags `v1.0.0` und `v1.2.1` setzen (Punkt 10)
+
+## Unveröffentlicht
+
+Keine Änderungen seit 1.2.1.
 
 ## Pflege dieses Dokuments
 
