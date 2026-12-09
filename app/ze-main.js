@@ -155,7 +155,8 @@ function showView(name){
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab'+name).classList.add('active');
   if(name === 'Woche'){
-    updateHistoryForToday(); flushHistory(); renderWeekSummary(null); renderWeekView();
+    updateHistoryForToday(); flushHistory(); renderWeekSummary(null);
+    weekViewKey = null; sumWeeksSig = ''; renderWeekView();
   }
   if(name === 'Arbeitszeit'){ renderAzResults(); }
   if(name === 'Einstellungen'){ openEinstellungen(); }

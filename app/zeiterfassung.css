@@ -261,14 +261,16 @@ input[type=time]:focus{border-color:#c41010}
 .week-confirm-actions button{font-size:.82rem;padding:.3rem .8rem}
 .week-confirm .dates{font-size:.78rem;color:#ffaaaa;margin-top:.3rem;font-family:monospace}
 
-.week-table-wrap{width:100%;max-width:min(95vw,1400px);overflow-x:auto;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:10px;padding:1rem}
+.week-table-wrap{width:100%;max-width:min(95vw,900px);overflow-x:auto;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:10px;padding:1rem}
+.week-nav{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem;flex-wrap:wrap}
+.week-nav .ctrl-btn{width:auto;padding:.35rem .8rem;font-size:.82rem}
+.week-nav .ctrl-btn:disabled{opacity:.35;cursor:default}
+.week-nav-label{flex:1;text-align:center;color:#fff;font-weight:600;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .week-placeholder{font-size:.88rem;color:#777;text-align:center;padding:2.5rem 1rem;font-style:italic}
 
 #viewWoche table{border-collapse:collapse;font-size:.82rem;white-space:nowrap}
 #viewWoche th,#viewWoche td{padding:.45rem .65rem;text-align:right;font-variant-numeric:tabular-nums}
 #viewWoche th{background:#1a1a1a;color:#888;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;border-bottom:1px solid #2e2e2e}
-#viewWoche th.kw-head{background:#181818;color:#bbb;text-align:center;border-bottom:1px solid #2e2e2e;border-left:1px solid #2e2e2e;font-size:.74rem;letter-spacing:.1em}
-#viewWoche th.kw-head:first-of-type{border-left:none}
 #viewWoche th.day-head{background:#1a1a1a;text-align:center;font-size:.7rem;padding:.35rem .55rem;letter-spacing:.05em;color:#aaa;font-weight:600}
 #viewWoche th.day-head.clickable{cursor:pointer;transition:background .12s,color .12s}
 #viewWoche th.day-head.clickable:hover{background:#251818;color:#fff}
@@ -283,7 +285,6 @@ input[type=time]:focus{border-color:#c41010}
 #viewWoche tbody tr:hover td{background:#1f1f1f}
 #viewWoche tbody tr:hover td.project-name{background:#202020}
 #viewWoche td{color:#ccc;border-bottom:1px solid #222}
-#viewWoche td.kw-start{border-left:1px solid #2a2a2a}
 #viewWoche td.kw-sum{background:#16161a;color:#fff;border-left:1px solid #2a2a2a}
 #viewWoche td.kw-sum .rounded{color:#fff}
 #viewWoche tr.foot-row td.kw-sum.grand .rounded{color:#ef5050}
@@ -295,3 +296,14 @@ input[type=time]:focus{border-color:#c41010}
 #viewWoche tr.foot-row td{color:#fff;font-weight:600;border-top:2px solid #3a3a3a;border-bottom:none;background:#1a1a1a;padding-top:.65rem;padding-bottom:.65rem}
 #viewWoche tr.foot-row td.project-name{color:#888;text-transform:uppercase;font-size:.72rem;letter-spacing:.1em;background:#1a1a1a}
 #viewWoche tr.foot-row td.kw-sum.grand{background:#1a0a0a}
+/* Wochenzusammenfassung */
+.summary-wrap{margin-top:1rem}
+.sum-title{font-size:.72rem;color:#888;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.7rem}
+.sum-weeks{display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin-bottom:.8rem}
+.sum-week{font-size:.82rem;color:#ccc;display:flex;align-items:center;gap:.35rem;cursor:pointer;font-variant-numeric:tabular-nums}
+.sum-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-bottom:.9rem}
+.sum-mode{display:flex;gap:.3rem}
+.sum-controls .ctrl-btn{padding:.35rem .8rem;font-size:.82rem}
+.sum-unbooked{font-size:.82rem;color:#ccc;display:flex;align-items:center;gap:.35rem;cursor:pointer}
+#viewWoche table.sum-table th{text-align:right}
+#viewWoche table.sum-table th.project-head{text-align:left}

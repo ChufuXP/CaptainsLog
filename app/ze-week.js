@@ -166,125 +166,127 @@ function ensureCurrentWeekStubs(){
   if(changed){ dirtyHistory=true; flushHistory(); }
 }
 
-function renderWeekView(){
-  ensureCurrentWeekStubs();
-
-  const wrap = document.getElementById('weekTableWrap');
+// Baut die Wochengruppen aus der Historie (chronologisch). Die laufende KW
+// ist immer enthalten und zeigt Mo–Fr; Tage nach heute sind virtuell.
+// Gruppe: { weekObj, key, dates, virtualDates, allDates }
+function buildWeekGroups(){
   const today = todayKey();
-  const dates = Object.keys(history).sort();
-
-  // Wochengruppen aus History aufbauen
   const weekGroups = [];
   let cur = null;
-  for(const d of dates){
+  for(const d of Object.keys(history).sort()){
     const w = isoWeekWithMonday(d); const k = isoKey(w);
-    if(!cur || isoKey(cur.weekObj) !== k){ cur = { weekObj:w, key:k, dates:[], virtualDates:[] }; weekGroups.push(cur); }
+    if(!cur || cur.key !== k){ cur = { weekObj:w, key:k, dates:[], virtualDates:[] }; weekGroups.push(cur); }
     cur.dates.push(d);
   }
-
-  // Laufende KW: immer Mo–Fr; zukünftige Tage als virtuelle Spalten
   const todayWeekKey = isoKey(isoWeekWithMonday(today));
-  let curGroup = weekGroups.find(g => isoKey(g.weekObj) === todayWeekKey);
+  let curGroup = weekGroups.find(g => g.key === todayWeekKey);
   if(!curGroup){
     curGroup = { weekObj:isoWeekWithMonday(today), key:todayWeekKey, dates:[], virtualDates:[] };
     weekGroups.push(curGroup);
     weekGroups.sort((a,b) => a.key - b.key);
   }
   curGroup.virtualDates = getWeekMondayToFriday(today).filter(d => d > today);
+  for(const g of weekGroups) g.allDates = [...g.dates, ...g.virtualDates].sort();
+  return weekGroups;
+}
 
-  // allDates = real + virtual, chronologisch
-  for(const g of weekGroups){
-    g.allDates = [...g.dates, ...(g.virtualDates||[])].sort();
-  }
-
-  if(weekGroups.every(g => g.allDates.length === 0)){
-    wrap.innerHTML = '<div class="week-placeholder">Noch keine Daten vorhanden. Buche Zeiten in der Erfassung oder importiere ein Logbuch (.json).</div>';
-    return;
-  }
-
+// Alle je in der Historie gebuchten Projektnamen, alphabetisch
+function allHistoryProjects(){
   const projSet = new Set();
   for(const data of Object.values(history))
     for(const p of Object.keys(data.projects||{})) projSet.add(p);
-  const projNames = [...projSet].sort((a,b)=>a.localeCompare(b,'de',{sensitivity:'base'}));
+  return [...projSet].sort((a,b)=>a.localeCompare(b,'de',{sensitivity:'base'}));
+}
 
-  let html = '<table><thead>';
-  html += '<tr><th class="project-head" rowspan="2">Projekt</th>';
-  for(const g of weekGroups) html += `<th class="kw-head" colspan="${g.allDates.length + 1}">${isoLabel(g.weekObj)}</th>`;
-  html += '</tr><tr>';
-  for(const g of weekGroups){
-    const virtSet = new Set(g.virtualDates||[]);
-    for(const d of g.allDates){
-      const isVirtual = virtSet.has(d);
-      const isToday   = d === today;
-      const di = dayInfo(d);
-      let cls = 'day-head', handler = '', tt = '';
-      if(isToday){
-        cls += ' today';
-        tt = ' title="Heute kann im Erfassungs-Tab bearbeitet werden"';
-      } else if(isVirtual){
-        cls += ' clickable virtual-day';
-        handler = ` onclick="openDayEdit('${d}')"`;
-        tt = ' title="Klicken zum Anlegen"';
-      } else {
-        cls += ' clickable';
-        handler = ` onclick="openDayEdit('${d}')"`;
-        tt = ' title="Klicken zum Bearbeiten"';
-      }
-      html += `<th class="${cls}"${handler}${tt}>${di.name}<span class="ddmm">${di.ddmm}</span></th>`;
-    }
-    html += `<th class="kw-sum-head">Σ KW</th>`;
+// Angezeigte KW (isoKey); null = laufende KW. Wird beim Öffnen des Tabs
+// zurückgesetzt (showView), bleibt bei der 4-s-Aktualisierung erhalten.
+let weekViewKey = null;
+
+// Blättern: dir = -1 (vorherige) / +1 (nächste) KW mit Einträgen
+function weekNav(dir){
+  const groups = buildWeekGroups();
+  const cur = groups.findIndex(g => g.key === weekViewKey);
+  const idx = cur === -1 ? groups.findIndex(g => g.key === isoKey(isoWeekWithMonday(todayKey()))) : cur;
+  const next = groups[idx + dir];
+  if(!next) return;
+  weekViewKey = next.key;
+  renderWeekView();
+}
+function weekNavToday(){ weekViewKey = null; renderWeekView(); }
+
+function renderWeekView(){
+  ensureCurrentWeekStubs();
+
+  const wrap = document.getElementById('weekTableWrap');
+  const today = todayKey();
+  const groups = buildWeekGroups();
+  const todayWeekKey = isoKey(isoWeekWithMonday(today));
+  let idx = groups.findIndex(g => g.key === weekViewKey);
+  if(idx === -1){ weekViewKey = null; idx = groups.findIndex(g => g.key === todayWeekKey); }
+  const g = groups[idx];
+  const isCurrent = g.key === todayWeekKey;
+
+  const nav = `<div class="week-nav">
+    <button class="ctrl-btn" onclick="weekNav(-1)" ${idx === 0 ? 'disabled' : ''} title="Vorherige Woche mit Einträgen">‹ vorherige</button>
+    <span class="week-nav-label">${isoLabel(g.weekObj)}</span>
+    <button class="ctrl-btn" onclick="weekNav(1)" ${idx === groups.length-1 ? 'disabled' : ''} title="Nächste Woche mit Einträgen">nächste ›</button>
+    <button class="ctrl-btn" onclick="weekNavToday()" ${isCurrent ? 'disabled' : ''} title="Zur laufenden Woche">Heute</button>
+  </div>`;
+
+  if(g.allDates.length === 0){
+    wrap.innerHTML = nav + '<div class="week-placeholder">Noch keine Daten vorhanden. Buche Zeiten in der Erfassung oder importiere ein Logbuch (.json).</div>';
+    renderSummarySync();
+    return;
   }
-  html += '</tr></thead><tbody>';
 
-  const colRounded = new Map();
-  const colActual  = new Map();
+  const projNames = allHistoryProjects();
+  const virtSet = new Set(g.virtualDates);
+
+  let html = '<table><thead><tr><th class="project-head">Projekt</th>';
+  for(const d of g.allDates){
+    const isVirtual = virtSet.has(d);
+    const di = dayInfo(d);
+    let cls = 'day-head', handler = '', tt = '';
+    if(d === today){
+      cls += ' today';
+      tt = ' title="Heute kann im Erfassungs-Tab bearbeitet werden"';
+    } else {
+      cls += ' clickable' + (isVirtual ? ' virtual-day' : '');
+      handler = ` onclick="openDayEdit('${d}')"`;
+      tt = isVirtual ? ' title="Klicken zum Anlegen"' : ' title="Klicken zum Bearbeiten"';
+    }
+    html += `<th class="${cls}"${handler}${tt}>${di.name}<span class="ddmm">${di.ddmm}</span></th>`;
+  }
+  html += '<th class="kw-sum-head">Σ KW</th></tr></thead><tbody>';
+
+  const colRounded = new Map(), colActual = new Map();
+  let totRounded = 0, totActual = 0;
   for(const p of projNames){
     html += `<tr><td class="project-name">${escapeHtml(p)}</td>`;
-    for(const g of weekGroups){
-      const virtSet = new Set(g.virtualDates||[]);
-      let kwRounded = 0, kwActual = 0, first = true;
-      for(const d of g.allDates){
-        const isVirtual = virtSet.has(d);
-        const cls = [(first?'kw-start':''), (d===today?'today':'')].filter(Boolean).join(' ');
-        if(isVirtual){
-          html += `<td class="${cls}"><span class="zero">—</span></td>`;
-        } else {
-          const sec = (history[d]?.projects?.[p]) || 0;
-          const rounded = Math.round(sec/3600)*3600;
-          kwRounded += rounded; kwActual += sec;
-          colRounded.set(d, (colRounded.get(d)||0) + rounded);
-          colActual .set(d, (colActual .get(d)||0) + sec);
-          html += `<td class="${cls}">${fmtDayCell(sec)}</td>`;
-        }
-        first = false;
-      }
-      const kwKey = 'KW_'+g.key;
-      colRounded.set(kwKey, (colRounded.get(kwKey)||0) + kwRounded);
-      colActual .set(kwKey, (colActual .get(kwKey)||0) + kwActual);
-      html += `<td class="kw-sum">${fmtSumCell(kwActual, kwRounded)}</td>`;
+    let kwRounded = 0, kwActual = 0;
+    for(const d of g.allDates){
+      const cls = d === today ? ' class="today"' : '';
+      if(virtSet.has(d)){ html += `<td${cls}><span class="zero">—</span></td>`; continue; }
+      const sec = (history[d]?.projects?.[p]) || 0;
+      const rounded = Math.round(sec/3600)*3600;
+      kwRounded += rounded; kwActual += sec;
+      colRounded.set(d, (colRounded.get(d)||0) + rounded);
+      colActual .set(d, (colActual .get(d)||0) + sec);
+      html += `<td${cls}>${fmtDayCell(sec)}</td>`;
     }
-    html += '</tr>';
+    totRounded += kwRounded; totActual += kwActual;
+    html += `<td class="kw-sum">${fmtSumCell(kwActual, kwRounded)}</td></tr>`;
   }
 
   html += '<tr class="foot-row"><td class="project-name">Summe</td>';
-  for(const g of weekGroups){
-    const virtSet = new Set(g.virtualDates||[]);
-    let first = true;
-    for(const d of g.allDates){
-      const isVirtual = virtSet.has(d);
-      const cls = [(first?'kw-start':''), (d===today?'today':'')].filter(Boolean).join(' ');
-      if(isVirtual){
-        html += `<td class="${cls}"><span class="zero">—</span></td>`;
-      } else {
-        html += `<td class="${cls}">${fmtSumCell(colActual.get(d)||0, colRounded.get(d)||0)}</td>`;
-      }
-      first = false;
-    }
-    const kwKey = 'KW_'+g.key;
-    html += `<td class="kw-sum grand">${fmtSumCell(colActual.get(kwKey)||0, colRounded.get(kwKey)||0)}</td>`;
+  for(const d of g.allDates){
+    const cls = d === today ? ' class="today"' : '';
+    html += virtSet.has(d) ? `<td${cls}><span class="zero">—</span></td>`
+                           : `<td${cls}>${fmtSumCell(colActual.get(d)||0, colRounded.get(d)||0)}</td>`;
   }
-  html += '</tr></tbody></table>';
-  wrap.innerHTML = html;
+  html += `<td class="kw-sum grand">${fmtSumCell(totActual, totRounded)}</td></tr></tbody></table>`;
+  wrap.innerHTML = nav + html;
+  renderSummarySync();
 }
 
 document.getElementById('weekFileInp').addEventListener('change', async (e)=>{

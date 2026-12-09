@@ -18,22 +18,23 @@ Alle Dateien müssen im **selben Verzeichnis** liegen.
 
 | Datei | Zeilen | Inhalt |
 |---|---:|---|
-| `index.html` | 329 | HTML-Gerüst aller Tabs und Fenster, `<link>` CSS, `<script src>` JS |
-| `zeiterfassung.css` | 297 | Gesamtes Styling |
+| `index.html` | 331 | HTML-Gerüst aller Tabs und Fenster, `<link>` CSS, `<script src>` JS |
+| `zeiterfassung.css` | 309 | Gesamtes Styling |
 | `ze-state.js` | 30 | Globale Zustandsvariablen Projekt-Timer + Pomodoro |
 | `ze-storage.js` | 122 | Konstanten/Schlüssel, Migration, Laden/Speichern Config und Historie, Wiederherstellung des heutigen Tages |
 | `ze-timer.js` | 76 | Zeitmathematik (Ungebucht-Modell), Formatierung, ISO-Woche, HTML-Escaping |
 | `ze-az.js` | 625 | Button-Aufbau und Anzeige, Pause-Logik, Arbeitszeit-Tab, Historie aufräumen, Zeitkorrektur, Export, Import-Analyse |
 | `ze-pomodoro.js` | 222 | Pomodoro-Logik, Warteschlange, Rendering, Ton |
 | `ze-dayedit.js` | 209 | Fenster „Tag bearbeiten" |
-| `ze-week.js` | 298 | Wochenübersicht, Import-Ablauf |
+| `ze-week.js` | 300 | Wochenübersicht (eine KW, Blättern), Import-Ablauf |
+| `ze-summary.js` | 182 | Wochenzusammenfassung, CSV-Export |
 | `ze-settings.js` | 165 | Einstellungen-Tab, Arbeitsbeginn/Feierabend-Handler |
-| `ze-main.js` | 270 | Init/Bootstrap, Tab-Wechsel, Startbildschirm, Tageswechsel, Tastatur, Main-Loop |
+| `ze-main.js` | 271 | Init/Bootstrap, Tab-Wechsel, Startbildschirm, Tageswechsel, Tastatur, Main-Loop |
 
 **Ladereihenfolge** (in `index.html` festgelegt, verbindlich):
 
 ```
-state → storage → timer → az → pomodoro → dayedit → week → settings → main
+state → storage → timer → az → pomodoro → dayedit → week → summary → settings → main
 ```
 
 `ze-main.js` steht zuletzt, weil es beim Laden sofort Code ausführt
@@ -78,6 +79,9 @@ let pendingJumpIdx = null;
 | `ze-main.js` | `currentDayKey`, `dayIdle` | Datum des aktiven Stands; Zähler ruhen nach Tageswechsel bis zur ersten Bedienung |
 | `ze-dayedit.js` | `dayEditState` | Entwurf des bearbeiteten Tages inkl. `_inputs` |
 | `ze-week.js` | `pendingWeekImport` | Importdaten während Rückfrage |
+| `ze-week.js` | `weekViewKey` | angezeigte KW (`isoKey`), `null` = laufende |
+| `ze-summary.js` | `sumState` | Auswahl der KW, Modus, „Ungebucht" |
+| `ze-summary.js` | `sumWeeksSig` | Kennung der vorhandenen KW (Auswahlliste nur bei Änderung neu) |
 | `ze-settings.js` | `tempAccSnapshot` | Zählerstände beim Umsortieren |
 | `ze-main.js` | `tickCounter` | Zähler des Main-Loops |
 
@@ -144,7 +148,7 @@ DayEntry = {
 |---|---|
 | jeder Tick | `checkDayRollover(false)`, bei `dayIdle` `startTs` auf jetzt, `freezeIfFeierabend()`, `pomoTick()`, `updateDisplay()` (rendert auch Arbeitszeit-Ergebnisse und Pomodoro) |
 | jeder Tick, wenn Korrekturfenster offen | `renderAdjDisplay()` |
-| alle 16 Ticks (4 s), wenn Wochen-Tab aktiv | `updateHistoryForToday()`, `renderWeekView()` |
+| alle 16 Ticks (4 s), wenn Wochen-Tab aktiv | `updateHistoryForToday()`, `renderWeekView()` (ruft `renderSummarySync()`) |
 | alle 240 Ticks (60 s) | `updateHistoryForToday()`, `flushHistory()` |
 
 Zusätzlich wird ereignisgesteuert gespeichert (siehe `spec.md` 7).
@@ -164,6 +168,7 @@ Querbezüge über die Ladereihenfolge hinweg:
 | `ze-az.js` `updateDisplay` | `renderPomoDisplay` | `ze-pomodoro.js` |
 | `ze-az.js` `setActiveUser` | `renderPomoDisplay` | `ze-pomodoro.js` |
 | `ze-storage.js` `updateHistoryForToday` | `projectMs`, `totalMs` | `ze-timer.js` |
+| `ze-week.js` `renderWeekView` | `renderSummarySync` | `ze-summary.js` |
 | `ze-week.js` | `validateWeekFile`, `analyzeWeekFile`, `mergeWeekFileIntoHistory`, `loadTodayAsActiveState` | `ze-az.js` |
 | `ze-main.js` `applyWeekFileAsStartup` | `validateWeekFile`, `mergeWeekFileIntoHistory` | `ze-az.js` |
 | `ze-settings.js` `openEinstellungen` | `renderHistList` | `ze-az.js` |
@@ -181,7 +186,7 @@ am Ende von `<body>`):
 Gemeinsame Helfer für mehrere Module (`isoWeekWithMonday`, `escapeHtml`)
 liegen in `ze-timer.js`, also vor allen Nutzern.
 
-## 8. Funktionsverzeichnis (134 Funktionen inkl. Bootstrap-IIFE)
+## 8. Funktionsverzeichnis (151 Funktionen inkl. Bootstrap-IIFE)
 
 ### `ze-storage.js`
 
@@ -306,7 +311,27 @@ liegen in `ze-timer.js`, also vor allen Nutzern.
 | `fmtDayCell(sec)` / `fmtSumCell(actual, rounded)` | Zellinhalt |
 | `getWeekMondayToFriday(dateStr)` | Datumsschlüssel Mo–Fr der KW |
 | `ensureCurrentWeekStubs()` | 0-Einträge Mo–gestern der laufenden KW |
-| `renderWeekView()` | Tabelle aufbauen |
+| `buildWeekGroups()` | Wochengruppen aus der Historie; laufende KW immer, Mo–Fr mit virtuellen Tagen |
+| `allHistoryProjects()` | alle je gebuchten Projektnamen, alphabetisch |
+| `weekNav(dir)` / `weekNavToday()` | vorherige/nächste KW mit Einträgen bzw. laufende KW |
+| `renderWeekView()` | Navigation und Tabelle der angezeigten KW aufbauen |
+
+### `ze-summary.js`
+
+| Funktion | Beschreibung |
+|---|---|
+| `sumWeekLabel(w, multiYear)` | Spaltenkopf „KWnn" bzw. „KWnn/JJJJ" |
+| `sumOrderProjects(names)` | Zeilenreihenfolge (Einstellungen, Rest alphabetisch, Ungebucht zuletzt) |
+| `buildSummary()` | Zellwerte (h, min), Zeilen- und Spaltensummen |
+| `fmtMinHHMM(min)` | Minuten → `hh:mm` |
+| `renderSummarySync()` | Auswahlliste nur bei geänderten KW neu, sonst nur Tabelle |
+| `renderSummary()` | Bedienelemente und Tabelle aufbauen |
+| `renderSummaryTable()` | nur Tabelle (Aktualisierung) |
+| `sumToggleWeek(key, on)` / `sumSetMode(mode)` / `sumSetUnbooked(on)` | Bedienung |
+| `csvField(v)` | CSV-Feld, bei Bedarf in Anführungszeichen |
+| `buildSummaryCsv(s)` | CSV-Text (BOM, `;`, CRLF, zwei Blöcke) |
+| `summaryCsvName(s)` | Dateiname `KWnn-KWnn_JJJJ.csv` |
+| `exportSummaryCsv()` | CSV erzeugen und herunterladen |
 
 ### `ze-settings.js`
 

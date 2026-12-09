@@ -16,9 +16,13 @@ Oberfläche deutsch.
 - **Arbeitszeit:** Sollarbeitszeit, Arbeitsbeginn, Feierabend, Pausenliste,
   Feierabend-Prognose inkl. gesetzlicher Mindestpause (ArbZG),
   informative Feierabend-Tabelle für 6/9/10 h
-- **Wochenübersicht:** Tabelle Projekte × Tage je ISO-Kalenderwoche,
+- **Wochenübersicht:** eine ISO-Kalenderwoche je Ansicht, Blättern mit
+  „‹ vorherige“ / „nächste ›“ / „Heute“; Tabelle Projekte × Tage,
   auf volle Stunden gerundete und tatsächliche Zeiten, laufende KW immer Mo–Fr,
   rückwirkendes Bearbeiten einzelner Tage, Logbuch-Import/-Export (JSON)
+- **Wochenzusammenfassung:** Kalenderwochen per Checkbox wählen, Tabelle
+  Projekt × KW mit Summen, gerundet (h) oder minutengenau (hh:mm),
+  CSV-Export für Excel (`KW41-KW44_2026.csv`)
 - **Einstellungen:** Projekte benennen, sortieren, Anzahl festlegen;
   Historie wochenweise löschen; Komplett-Reset
 
@@ -64,8 +68,8 @@ CaptainsLog/
 ├── app/
 │   ├── index.html          HTML-Gerüst, lädt CSS und JS
 │   ├── zeiterfassung.css   gesamtes Styling
-│   └── ze-*.js             9 Module (state, storage, timer, az, pomodoro,
-│                           dayedit, week, settings, main)
+│   └── ze-*.js             10 Module (state, storage, timer, az, pomodoro,
+│                           dayedit, week, summary, settings, main)
 └── docs/
     ├── spec.md             Anforderungen und Rechenregeln
     ├── architektur.md      Aufbau, Module, Funktionsverzeichnis
@@ -78,7 +82,7 @@ CaptainsLog/
 - Keine ES-Module (unter `file://` von Chrome blockiert) → klassische
   `<script src>`-Tags mit gemeinsamem globalem Scope.
 - Verbindliche Ladereihenfolge:
-  `state → storage → timer → az → pomodoro → dayedit → week → settings → main`
+  `state → storage → timer → az → pomodoro → dayedit → week → summary → settings → main`
 - Syntaxprüfung: `node --check app/*.js`
 - Stil aller Apps des Autors einheitlich: dunkles Theme, dunkelrote Akzente,
   Segoe UI.

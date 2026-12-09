@@ -111,10 +111,20 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 
 ### 3.4 Tab „Wochenübersicht"
 
+**Wochenansicht**
+- Zeigt genau eine ISO-Kalenderwoche. Beim Öffnen des Tabs: die laufende KW.
+- Blättern: „‹ vorherige" / „nächste ›" springen zur vorherigen bzw.
+  nächsten KW mit Einträgen in der Historie (leere Wochen werden
+  übersprungen; nicht mehr benötigte Wochen werden über „Historie aufräumen"
+  gelöscht). Am Anfang bzw. Ende ist die Schaltfläche gesperrt.
+  „Heute" springt zur laufenden KW. Die gewählte Woche bleibt bei der
+  Aktualisierung erhalten.
 - Tabelle: Zeilen = alle je in der Historie gebuchten Projektnamen
-  (alphabetisch), Spalten = Tage gruppiert nach ISO-KW, je KW eine Summenspalte
-  „Σ KW", Fußzeile „Summe".
+  (alphabetisch, auch ohne Zeit in dieser Woche), Spalten = Tage der KW,
+  Summenspalte „Σ KW", Fußzeile „Summe".
 - Zelle: gerundeter Wert `HH:00` und tatsächlicher Wert `(H:MM)`; 0 → „—".
+  Gerundet wird je Tag und Projekt (`round(sek / 3600)`); „Σ KW" und
+  „Summe" addieren die gerundeten Tageswerte.
 - Spalten:
   - Vergangene KW: nur Tage mit Historieneintrag.
   - Laufende KW: immer Mo–Fr. Mo–gestern ohne Eintrag erhalten beim Anzeigen
@@ -125,6 +135,33 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 - **„📂 Logbuch importieren"**: Import nach Regeln in Abschnitt 6.
 - **„💾 Logbuch exportieren"**: Vollexport der gesamten Historie
   (`captains_log_export_JJJJ-MM-TT.json`).
+
+### 3.4a Wochenzusammenfassung (unter der Wochenansicht)
+
+- **Auswahl:** je KW der Historie (einschließlich der laufenden) eine
+  Checkbox; anfangs keine gewählt. Auswahl, Modus und „Ungebucht" gelten
+  bis zum Neuladen.
+- **Umschalter:** „gerundet (h)" (Vorgabe) / „minutengenau (hh:mm)".
+- **Checkbox „Ungebucht einbeziehen"** (Vorgabe aus).
+- **Tabelle:** Spalten „Projekt", je gewählter KW „KWnn" (chronologisch;
+  umfasst die Auswahl mehrere ISO-Jahre: „KWnn/JJJJ"), „Summe"; Fußzeile
+  „Summe".
+  - Zeilen: Projekte mit Zeit in mindestens einer gewählten KW. Reihenfolge
+    der Projekt-Buttons aus den Einstellungen, danach übrige Projekte
+    alphabetisch, „Ungebucht" (falls gewählt) zuletzt.
+  - Gerundet: Stunden als ganze Zahl; je Tag und Projekt gerundet und
+    aufsummiert (wie „Σ KW" der Wochenansicht).
+  - Minutengenau: `hh:mm`; je KW und Projekt auf volle Minuten abgerundet.
+  - „Summe" (Spalte und Zeile) = Summe der angezeigten Werte.
+- **„📄 CSV exportieren"** (gesperrt ohne Auswahl): für Excel mit deutscher
+  Ländereinstellung – Trennzeichen Semikolon, UTF-8 mit BOM, Zeilenende CRLF;
+  Felder mit `;` oder `"` in Anführungszeichen. Inhalt: zwei Blöcke
+  untereinander, getrennt durch eine Leerzeile – „Gerundet (h)" (ganze
+  Stunden) und „Minutengenau (min)" (ganze Minuten, z. B. 85:30 → 5130);
+  je Block Kopfzeile, Projektzeilen, Summenzeile. Unabhängig vom Umschalter;
+  „Ungebucht" gemäß Checkbox.
+- **Dateiname:** `KW41-KW44_2026.csv`; eine KW: `KW41_2026.csv`; über einen
+  Jahreswechsel: `KW52_2026-KW02_2027.csv`.
 
 ### 3.5 Tab „Einstellungen"
 
