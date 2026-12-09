@@ -101,9 +101,8 @@ Derzeit keine offenen Punkte.
 ## Nächste Schritte
 
 Alle Punkte aus dem Code-Review und die Befunde 12–13 sind erledigt.
-
-1. GitHub Pages auf Branch `release` / Root umstellen (Settings → Pages,
-   durch Maik)
+GitHub Pages veröffentlicht seit 09.12.2026 aus `release` / Root (von Maik
+bestätigt). Keine weiteren Schritte festgelegt.
 
 ## Unveröffentlicht
 
