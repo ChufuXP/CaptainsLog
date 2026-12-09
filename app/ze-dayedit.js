@@ -114,7 +114,8 @@ function dayEditOnInputChange(i, v){
 function dayEditApplyOp(i, sign){
   const lbl = labels[i];
   if(!lbl) return;
-  if(i === 0) return;  // Ungebucht ist read-only wenn ableitbar (guard für ältere Aufrufe)
+  // Ungebucht ist nur schreibgeschützt, wenn es aus Beginn/Ende ableitbar ist
+  if(i === 0 && calcDayEditUngebucht() !== null) return;
   const v = dayEditState._inputs[lbl] || '00:15';
   const [h,m] = v.split(':').map(Number);
   const inp = (h||0)*3600 + (m||0)*60;

@@ -39,10 +39,6 @@ Jeder Punkt ist eine eigene Aufgabe (Fehlerbehebung bzw. Anforderung klären,
 danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 „Erledigt".
 
-2. **Tag bearbeiten – Ungebucht nicht editierbar ohne Beginn/Ende:** Die
-   +/−-Buttons erscheinen, `dayEditApplyOp` bricht für Slot 0 aber immer ab.
-   Laut Anforderung soll Ungebucht ohne Arbeitsbeginn oder Feierabend wie ein
-   Projekt editierbar sein (`ze-dayedit.js`).
 3. **`loadTodayAsActiveState` (Import des heutigen Tages):** bricht ab, wenn
    ein Projektname nicht in der Konfiguration steht (anders als
    `restoreTodayFromHistory`, das überspringt); stellt Feierabend und
@@ -77,6 +73,7 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 | Datum | Punkt | Änderung |
 |---|---|---|
 | 09.12.2026 | 1 – Import-Meldung | Vollexport zeigt „Logbuch TT.MM.JJJJ – TT.MM.JJJJ geladen" statt „KW undefined / undefined". Zusätzlich behoben: Die Meldung (auch die Exportmeldung) wurde sofort von `renderWeekView()` überschrieben und war nie sichtbar; der Grundzustand der Statuszeile wird jetzt nur beim Wechsel in den Tab gesetzt. |
+| 09.12.2026 | 2 – Ungebucht in „Tag bearbeiten" | `dayEditApplyOp` sperrt Slot 0 nur noch, wenn Ungebucht aus Arbeitsbeginn und Feierabend berechnet wird; sonst wirken +/− wie bei Projekten. |
 
 ## Nächste Schritte
 

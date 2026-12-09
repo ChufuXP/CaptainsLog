@@ -146,9 +146,8 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 - Angezeigt werden die Projekte der aktuellen Konfiguration; weitere Projekte
   des Tages bleiben erhalten und zählen zur Gesamtzeit.
 - „Ungebucht": mit Arbeitsbeginn **und** Feierabend berechnet und
-  schreibgeschützt (Anzeige rot, wenn negativ). Fehlt eines davon, soll
-  „Ungebucht" wie ein Projekt editierbar sein (derzeit nicht funktionsfähig,
-  siehe `stand.md`).
+  schreibgeschützt (Anzeige rot, wenn negativ). Fehlt eines davon, ist
+  „Ungebucht" wie ein Projekt editierbar (+/−).
 - Gesamtzeit = Summe aller Projektzeiten des Tages.
 - „Übernehmen" schreibt den Tag (legt ihn bei Bedarf an).
 
