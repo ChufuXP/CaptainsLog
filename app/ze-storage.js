@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════
 // LOCALSTORAGE (Config + Historie)
 // ═══════════════════════════════════════════════════════════
-const APP_VERSION = '1.1.4';
+const APP_VERSION = '1.2.0';
 const HISTORY_KEY = 'captains_log_history_v1';
 const CONFIG_KEY  = 'captains_log_config_v1';
 const MIGRATED_KEY = 'captains_log_migrated_v1';
@@ -45,14 +45,15 @@ function flushHistory(){
   try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); dirtyHistory = false; }catch(e){}
 }
 
-// Config: { projects: [...], sollSec: N }
+// Config: { projects: [...], sollSec: N, pomo: {focusMin, shortMin, longMin, maxCycles, sound, autoStart} }
 function loadConfig(){
   try{
     const raw = localStorage.getItem(CONFIG_KEY);
     if(!raw) return null;
     const p = JSON.parse(raw);
     if(p && Array.isArray(p.projects) && p.projects.length){
-      return { projects: p.projects, sollSec: Number(p.sollSec)||8*3600 };
+      return { projects: p.projects, sollSec: Number(p.sollSec)||8*3600,
+               pomo: (p.pomo && typeof p.pomo === 'object') ? p.pomo : null };
     }
   }catch(e){}
   return null;
@@ -60,7 +61,9 @@ function loadConfig(){
 function saveConfig(){
   try{
     // Nur User-Projekte speichern (Index 1..count-1), Ungebucht-Slot 0 wird automatisch ergänzt
-    const data = { projects: labels.slice(1, count), sollSec };
+    const data = { projects: labels.slice(1, count), sollSec,
+      pomo: { focusMin:pomo.focusMin, shortMin:pomo.shortMin, longMin:pomo.longMin,
+              maxCycles:pomo.maxCycles, sound:pomo.sound, autoStart:pomo.autoStart } };
     localStorage.setItem(CONFIG_KEY, JSON.stringify(data));
   }catch(e){}
 }

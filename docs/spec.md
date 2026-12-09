@@ -1,6 +1,6 @@
 # Captain's Log – Anforderungen
 
-_Stand: Version 1.1.4 (09.12.2026). Maßgeblich ist der umgesetzte Code; dieses
+_Stand: Version 1.2.0 (09.12.2026). Maßgeblich ist der umgesetzte Code; dieses
 Dokument beschreibt ihn. Abweichungen zwischen Code und Dokument sind als
 Fehler im Dokument zu behandeln, sofern nicht in `stand.md` anders vermerkt._
 
@@ -92,7 +92,9 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 - „↺ Zyklus-Neustart": Phase Fokus, Zyklus 1, gestoppt.
 - Pomodoro ist unabhängig von den Projekt-Zählern (kein automatischer
   Projektwechsel).
-- Pomodoro-Einstellungen werden nicht gespeichert (siehe `stand.md`).
+- Pomodoro-Einstellungen (Längen, Zyklen, Ton, Auto-Start) werden bei jeder
+  Änderung in der Konfiguration gespeichert und beim Start übernommen; der
+  Laufzustand (Phase, Restzeit) nicht.
 
 ### 3.3 Tab „Arbeitszeit"
 
@@ -209,9 +211,17 @@ Ist ein Feierabend eingetragen, wird dieser statt der Prognose angezeigt.
 ### 5.1 Konfiguration (`captains_log_config_v1`)
 
 ```json
-{ "projects": ["Projekt A", "Projekt B"], "sollSec": 28800 }
+{
+  "projects": ["Projekt A", "Projekt B"],
+  "sollSec": 28800,
+  "pomo": { "focusMin": 25, "shortMin": 5, "longMin": 15, "maxCycles": 4,
+            "sound": true, "autoStart": false }
+}
 ```
-`projects` enthält nur die eigenen Projekte (ohne „Ungebucht").
+`projects` enthält nur die eigenen Projekte (ohne „Ungebucht"). `pomo` ist
+optional (ältere Konfigurationen ohne `pomo` → Standardwerte); Werte außerhalb
+der Einstellbereiche werden begrenzt, ungültige ignoriert. `pomo` ist nicht
+Teil des Logbuch-Exports.
 
 ### 5.2 Tageseintrag (in `captains_log_history_v1`)
 

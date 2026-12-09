@@ -1,6 +1,6 @@
 # Captain's Log – Stand
 
-_Stand: 09.12.2026 · Version 1.1.4_
+_Stand: 09.12.2026 · Version 1.2.0_
 
 ## Aktueller Zustand
 
@@ -20,6 +20,7 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 | 09.12.2026 | Version 1.1.2: Punkt 4 (Tageswechsel) behoben. |
 | 09.12.2026 | Version 1.1.3: Befund 12 behoben. |
 | 09.12.2026 | Version 1.1.4: Befund 13 behoben. |
+| 09.12.2026 | Version 1.2.0: Pomodoro-Einstellungen werden gespeichert (Punkt 5). |
 
 ## Entscheidungen
 
@@ -48,9 +49,6 @@ Jeder Punkt ist eine eigene Aufgabe (Fehlerbehebung bzw. Anforderung klären,
 danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 „Erledigt".
 
-5. **Pomodoro-Einstellungen werden nicht gespeichert:** Config enthält nur
-   Projekte und Sollzeit; nach Neuladen gelten die Standardwerte. Klären, ob
-   gewollt.
 6. **Veralteter Text:** Platzhalter der Wochenübersicht nennt noch
    „TXT-Dateien" (`ze-week.js`, `renderWeekView`).
 7. **Ungenutzter Code:**
@@ -81,6 +79,7 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 | 09.12.2026 | 4 – Tageswechsel (1.1.2) | Im Test bestätigt: Der neue Tag erbte Zähler und Arbeitsbeginn (Gesamtzeit negativ), dem Vortag fehlten die letzten Minuten, die Datumszeile blieb stehen. Jetzt: Vortag um 23:59 abschließen, neuer Tag leer (`spec.md` 7a). Prüfung im Takt und vor jeder Bedienung, damit der erste Klick nach dem Ruhezustand schon zum neuen Tag zählt. |
 | 09.12.2026 | 12 – Zählen nach Feierabend (1.1.3) | `freezeIfFeierabend()` hält nur noch `startTs` auf jetzt und bucht keine Zeit mehr auf das aktive Projekt. |
 | 09.12.2026 | 13 – Ungebucht ab 00:00 (1.1.4) | Nach einem ohne Bedienung erkannten Tageswechsel ruhen die Zähler bis zur ersten Bedienung (`dayIdle`, `endDayIdle()`). |
+| 09.12.2026 | 5 – Pomodoro-Einstellungen speichern (1.2.0) | Längen, Zyklen, Ton und Auto-Start stehen als `pomo` in der Konfiguration; gespeichert bei jeder Änderung, übernommen beim Start (`applyPomoConfig()`). Nicht Teil des Logbuch-Exports. |
 
 ## Nächste Schritte
 

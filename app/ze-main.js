@@ -17,6 +17,7 @@ loadHistory();
       accTotal = 0;
       active = 0;  // immer Ungebucht initial
       sollSec = cfg.sollSec || 8*3600;
+      applyPomoConfig(cfg.pomo);
       const solInp = document.getElementById('sollTimeInp');
       if(solInp) solInp.value = secToHHMM(sollSec);
       document.getElementById('startupOverlay').classList.add('hidden');

@@ -179,17 +179,32 @@ function renderPomoDisplay(){
   renderPomoQueue();
 }
 
+// Grenzen der Pomodoro-Einstellungen (Minuten bzw. Zyklen)
+const POMO_LIMITS={ focusMin:[1,99], shortMin:[1,30], longMin:[1,60], maxCycles:[1,10] };
+
+// Gespeicherte Pomodoro-Einstellungen übernehmen (ungültige Werte → Standard bleibt)
+function applyPomoConfig(cfg){
+  if(!cfg) return;
+  for(const [k,[min,max]] of Object.entries(POMO_LIMITS)){
+    const v = Number(cfg[k]);
+    if(Number.isInteger(v)) pomo[k] = Math.max(min, Math.min(max, v));
+  }
+  if(typeof cfg.sound === 'boolean')     pomo.sound = cfg.sound;
+  if(typeof cfg.autoStart === 'boolean') pomo.autoStart = cfg.autoStart;
+  if(!pomo.running){ pomo.totalMs = pomoPhaseMs(); pomo.remainMs = pomo.totalMs; }
+}
+
 function pomoSett(key,dir){
-  const min={focusMin:1,shortMin:1,longMin:1,maxCycles:1}[key];
-  const max={focusMin:99,shortMin:30,longMin:60,maxCycles:10}[key];
+  const [min,max]=POMO_LIMITS[key];
   pomo[key]=Math.max(min,Math.min(max,pomo[key]+dir));
   const phaseMap={focusMin:'focus',shortMin:'short',longMin:'long'};
   if(phaseMap[key]===pomo.phase && !pomo.running){
     pomo.totalMs=pomoPhaseMs(); pomo.remainMs=pomo.totalMs;
   }
   renderPomoSettings(); renderPomoDisplay();
+  saveConfig();
 }
-function pomoToggleBool(key){ pomo[key]=!pomo[key]; renderPomoSettings(); }
+function pomoToggleBool(key){ pomo[key]=!pomo[key]; renderPomoSettings(); saveConfig(); }
 function renderPomoSettings(){
   ['focusMin','shortMin','longMin','maxCycles'].forEach(k=>{const el=document.getElementById('ps_'+k);if(el)el.textContent=pomo[k];});
   const s=document.getElementById('ps_sound');

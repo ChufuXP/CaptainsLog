@@ -1,6 +1,6 @@
 # Captain's Log – Architektur
 
-_Stand: Version 1.1.4 (09.12.2026). Abgeleitet aus dem Code in `app/`
+_Stand: Version 1.2.0 (09.12.2026). Abgeleitet aus dem Code in `app/`
 (Nachfolger von `Zeiterfassung_architektur.md`)._
 
 ## 1. Aufbau
@@ -69,7 +69,7 @@ let pendingJumpIdx = null;
 
 | Modul | Variable | Zweck |
 |---|---|---|
-| `ze-storage.js` | `APP_VERSION` | Versionskonstante (`'1.1.4'`), derzeit nicht ausgewertet; About-Box ist fest im HTML |
+| `ze-storage.js` | `APP_VERSION` | Versionskonstante (`'1.2.0'`), derzeit nicht ausgewertet; About-Box ist fest im HTML |
 | `ze-storage.js` | `HISTORY_KEY`, `CONFIG_KEY`, `MIGRATED_KEY`, `LEGACY_*_KEY` | Speicherschlüssel |
 | `ze-storage.js` | `history` | `{ 'JJJJ-MM-TT': DayEntry }` – überdeckt `window.history` im Skriptbereich |
 | `ze-storage.js` | `dirtyHistory` | Schreibbedarf für `flushHistory()` |
@@ -191,7 +191,7 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 | `loadHistory()` | Historie aus `localStorage` lesen |
 | `flushHistory()` | Historie schreiben, wenn `dirtyHistory` |
 | `loadConfig()` | Config lesen; `null` wenn nicht vorhanden/ungültig |
-| `saveConfig()` | eigene Projekte + Sollzeit speichern |
+| `saveConfig()` | eigene Projekte, Sollzeit und Pomodoro-Einstellungen speichern |
 | `todayKey()` | lokales Datum `JJJJ-MM-TT` |
 | `updateHistoryForToday()` | Live-Zustand nach `history[heute]` |
 | `restoreTodayFromHistory()` | heutigen Tag in Zähler/Felder laden (Arbeitsbeginn, Feierabend, Pausen immer übernommen, auch leer); unbekannte Projekte überspringen; `pauseActive` aus offener Pause rekonstruieren |
@@ -268,8 +268,9 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 | `renderPomoQueue()` | Warteschlange rendern |
 | `jumpToQueueItem(idx)` / `cancelJump()` / `confirmJump()` | Sprung mit Rückfrage |
 | `renderPomoDisplay()` | Countdown, Phase, Ring, Warteschlange |
-| `pomoSett(key, dir)` | Einstellwert ändern (mit Grenzen) |
-| `pomoToggleBool(key)` | Ton/Auto-Start umschalten |
+| `applyPomoConfig(cfg)` | gespeicherte Pomodoro-Einstellungen übernehmen (Grenzen aus `POMO_LIMITS`) |
+| `pomoSett(key, dir)` | Einstellwert ändern (mit Grenzen), Config speichern |
+| `pomoToggleBool(key)` | Ton/Auto-Start umschalten, Config speichern |
 | `renderPomoSettings()` | Einstellwerte anzeigen |
 | `beep()` | Ton per Web Audio API |
 
