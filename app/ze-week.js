@@ -53,10 +53,20 @@ function applyWeekImport(data){
   const todayInFile = !!(data.days && data.days[today]);
   const todayLoaded = todayInFile ? loadTodayAsActiveState() : false;
   return {
-    kw: data.kw, year: data.year,
+    kw: data.kw, year: data.year, range: importDateRange(data),
     fresh: result.fresh, identical: result.identical, changed: result.changed,
     todayInFile, todayLoaded
   };
+}
+
+// Zeitraum der Tage einer Import-Datei als Text: „TT.MM.JJJJ" oder
+// „TT.MM.JJJJ – TT.MM.JJJJ"; '' wenn die Datei keine gültigen Tage enthält.
+function importDateRange(data){
+  const dates = Object.keys(data.days || {}).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  if(!dates.length) return '';
+  const de = d => { const [y,m,day] = d.split('-'); return `${day}.${m}.${y}`; };
+  const first = de(dates[0]), last = de(dates[dates.length-1]);
+  return first === last ? first : `${first} – ${last}`;
 }
 
 function showWeekConfirm(analysis){
@@ -99,7 +109,12 @@ function renderWeekSummary(res){
       return;
     }
     if(res.pending){ return; } // Banner ist sichtbar, keine Summary updaten
-    parts.push(`<span class="num">KW ${String(res.kw).padStart(2,'0')} / ${res.year}</span> geladen`);
+    // Wochendatei (mit kw/year) → KW anzeigen; Vollexport (ohne) → Zeitraum
+    if(res.kw && res.year){
+      parts.push(`<span class="num">KW ${String(res.kw).padStart(2,'0')} / ${res.year}</span> geladen`);
+    } else {
+      parts.push(res.range ? `Logbuch <span class="num">${res.range}</span> geladen` : 'Logbuch geladen');
+    }
     if(res.fresh>0)     parts.push(`<span class="num">${res.fresh}</span> neu`);
     if(res.identical>0) parts.push(`<span class="num">${res.identical}</span> unverändert`);
     if(res.changed>0)   parts.push(`<span class="num">${res.changed}</span> überschrieben`);
@@ -163,7 +178,6 @@ function renderWeekView(){
   const wrap = document.getElementById('weekTableWrap');
   const today = todayKey();
   const dates = Object.keys(history).sort();
-  renderWeekSummary(null);
 
   // Wochengruppen aus History aufbauen
   const weekGroups = [];

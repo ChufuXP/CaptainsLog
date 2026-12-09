@@ -257,7 +257,10 @@ Objekt `days`.
 4. Import überschreibt die betroffenen Tage vollständig.
 5. Enthält die Datei den heutigen Tag, wird er als aktiver Stand geladen,
    sofern alle Projektnamen zur Konfiguration passen.
-6. Meldung: „x neu · y unverändert · z überschrieben", Anzahl Tage der Historie.
+6. Meldung: Wochendatei „KW xx / jjjj geladen", Vollexport „Logbuch
+   TT.MM.JJJJ – TT.MM.JJJJ geladen"; danach „x neu · y unverändert ·
+   z überschrieben", Anzahl Tage der Historie. Die Meldung bleibt stehen, bis
+   der Tab erneut geöffnet wird.
 
 ## 7. Speicherzeitpunkte
 

@@ -60,7 +60,7 @@ function showView(name){
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab'+name).classList.add('active');
   if(name === 'Woche'){
-    updateHistoryForToday(); flushHistory(); renderWeekView();
+    updateHistoryForToday(); flushHistory(); renderWeekSummary(null); renderWeekView();
   }
   if(name === 'Arbeitszeit'){ renderAzResults(); }
   if(name === 'Einstellungen'){ openEinstellungen(); }

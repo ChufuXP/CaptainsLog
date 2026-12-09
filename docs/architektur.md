@@ -298,9 +298,10 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 | `escapeHtml(s)` | HTML-Escaping (global genutzt) |
 | `handleWeekFile(file)` | Import lesen, prüfen, analysieren; ggf. Rückfrage |
 | `applyWeekImport(data)` | Import anwenden, heutigen Tag laden |
+| `importDateRange(data)` | Zeitraum der Tage einer Import-Datei als Text |
 | `showWeekConfirm(analysis)` | Rückfrage-Banner |
 | `confirmWeekImport()` / `cancelWeekImport()` | Banner bestätigen/abbrechen |
-| `renderWeekSummary(res)` | Statuszeile der Wochenübersicht |
+| `renderWeekSummary(res)` | Statuszeile der Wochenübersicht; Grundzustand (`null`) nur beim Wechsel in den Tab, damit Import- und Exportmeldungen stehen bleiben |
 | `fmtDayCell(sec)` / `fmtSumCell(actual, rounded)` | Zellinhalt |
 | `getWeekMondayToFriday(dateStr)` | Datumsschlüssel Mo–Fr der KW |
 | `ensureCurrentWeekStubs()` | 0-Einträge Mo–gestern der laufenden KW |

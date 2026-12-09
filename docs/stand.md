@@ -1,6 +1,6 @@
 # Captain's Log – Stand
 
-_Stand: 07.12.2026 · Version 1.0.0 · Git-Tag `v1.0.0`_
+_Stand: 09.12.2026 · Version 1.0.0 · Git-Tag `v1.0.0`_
 
 ## Aktueller Zustand
 
@@ -36,11 +36,9 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 ## Bekannte Punkte (aus Code-Review beim Umzug, nicht behoben)
 
 Jeder Punkt ist eine eigene Aufgabe (Fehlerbehebung bzw. Anforderung klären,
-danach Umsetzung).
+danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
+„Erledigt".
 
-1. **Import-Meldung bei Vollexport:** `renderWeekSummary` zeigt
-   „KW undefined / undefined", weil Vollexporte keine Felder `kw`/`year`
-   haben (`ze-week.js`, `applyWeekImport` / `renderWeekSummary`).
 2. **Tag bearbeiten – Ungebucht nicht editierbar ohne Beginn/Ende:** Die
    +/−-Buttons erscheinen, `dayEditApplyOp` bricht für Slot 0 aber immer ab.
    Laut Anforderung soll Ungebucht ohne Arbeitsbeginn oder Feierabend wie ein
@@ -69,11 +67,27 @@ danach Umsetzung).
 9. **Abhängigkeit über die Ladereihenfolge:** `escapeHtml()` liegt in
    `ze-week.js`, wird aber in `ze-az.js` benutzt (funktioniert nur, weil erst
    zur Laufzeit aufgerufen). Kandidat für `ze-timer.js` (Helfer).
+10. **Git-Tag `v1.0.0` fehlt:** README und dieses Dokument nennen ihn, im
+    Repository existiert er nicht.
+11. **Version an drei Stellen:** `APP_VERSION` (`ze-storage.js`), About-Box
+    (`index.html`, fest) und Dokumentation.
+
+## Erledigt
+
+| Datum | Punkt | Änderung |
+|---|---|---|
+| 09.12.2026 | 1 – Import-Meldung | Vollexport zeigt „Logbuch TT.MM.JJJJ – TT.MM.JJJJ geladen" statt „KW undefined / undefined". Zusätzlich behoben: Die Meldung (auch die Exportmeldung) wurde sofort von `renderWeekView()` überschrieben und war nie sichtbar; der Grundzustand der Statuszeile wird jetzt nur beim Wechsel in den Tab gesetzt. |
 
 ## Nächste Schritte
 
-Nicht festgelegt. Vorschlag: Punkte 1–3 als Fehlerbehebungen, Punkt 5 als
-Anforderungsklärung, Punkte 6–9 als gemeinsame Aufräumaufgabe.
+Festgelegte Reihenfolge (09.12.2026):
+
+1. Punkte 1–3 als Fehlerbehebungen
+2. Neue Anforderung: Anzahl eigener Projekte ohne Obergrenze, Darstellung
+   unverändert einspaltig
+3. Punkt 4 erst testen, dann beheben
+4. Punkt 5 klären
+5. Punkte 6–11 als gemeinsame Aufräumaufgabe
 
 ## Pflege dieses Dokuments
 
