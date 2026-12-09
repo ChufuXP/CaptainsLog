@@ -101,12 +101,13 @@ Derzeit keine offenen Punkte.
 |---|---|---|---|
 | 1.0.0 | 07.12.2026 | `3613ea5` | Umzug in dieses Repository (nachträglich eingetragen) |
 | 1.2.1 | 09.12.2026 | `8f7611d` | Erstes Release nach dem Umzug; Test durch Maik in Chrome unter Windows 11 |
+| 1.3.0 | 09.12.2026 | `00fe777` | Wochenübersicht mit Blättern, Tab „Zusammenfassung", CO-Nummer; Test durch Maik |
 
 ## Nächste Schritte
 
 Alle Punkte aus dem Code-Review und die Befunde 12–13 sind erledigt.
-GitHub Pages veröffentlicht seit 09.12.2026 aus `release` / Root (von Maik
-bestätigt). Keine weiteren Schritte festgelegt.
+GitHub Pages: für den Test von 1.3.0 vorübergehend auf `main` gestellt;
+nach dem Release wieder auf `release` / Root umstellen (durch Maik).
 
 ## Unveröffentlicht
 
