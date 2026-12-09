@@ -168,7 +168,10 @@ Eigener Tab zwischen „Wochenübersicht" und „Einstellungen".
   Felder mit `;` oder `"` in Anführungszeichen. Inhalt: zwei Blöcke
   untereinander, getrennt durch eine Leerzeile – „Gerundet (h)" (ganze
   Stunden) und „Minutengenau (min)" (ganze Minuten, z. B. 85:30 → 5130);
-  je Block Kopfzeile (`Projekt;CO;KW…;Summe`), Projektzeilen, Summenzeile. Unabhängig vom Umschalter;
+  je Block Kopfzeile (`Projekt;CO;KW…;Summe`), Projektzeilen, Summenzeile.
+  CO-Nummern werden unverändert als Text geschrieben; Excel kann reine
+  Ziffern beim Öffnen umwandeln (führende Nullen) – bewusst so belassen
+  (Entscheidung 09.12.2026: keine führenden Nullen in den CO-Nummern). Unabhängig vom Umschalter;
   „Ungebucht" gemäß Checkbox.
 - **Dateiname:** `KW41-KW44_2026.csv`; eine KW: `KW41_2026.csv`; über einen
   Jahreswechsel: `KW52_2026-KW02_2027.csv`.
