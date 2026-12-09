@@ -1,6 +1,6 @@
 # Captain's Log – Architektur
 
-_Stand: Version 1.1.0 (09.12.2026). Abgeleitet aus dem Code in `app/`
+_Stand: Version 1.1.1 (09.12.2026). Abgeleitet aus dem Code in `app/`
 (Nachfolger von `Zeiterfassung_architektur.md`)._
 
 ## 1. Aufbau
@@ -69,7 +69,7 @@ let pendingJumpIdx = null;
 
 | Modul | Variable | Zweck |
 |---|---|---|
-| `ze-storage.js` | `APP_VERSION` | Versionskonstante (`'1.1.0'`), derzeit nicht ausgewertet; About-Box ist fest im HTML |
+| `ze-storage.js` | `APP_VERSION` | Versionskonstante (`'1.1.1'`), derzeit nicht ausgewertet; About-Box ist fest im HTML |
 | `ze-storage.js` | `HISTORY_KEY`, `CONFIG_KEY`, `MIGRATED_KEY`, `LEGACY_*_KEY` | Speicherschlüssel |
 | `ze-storage.js` | `history` | `{ 'JJJJ-MM-TT': DayEntry }` – überdeckt `window.history` im Skriptbereich |
 | `ze-storage.js` | `dirtyHistory` | Schreibbedarf für `flushHistory()` |
@@ -191,7 +191,7 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 | `saveConfig()` | eigene Projekte + Sollzeit speichern |
 | `todayKey()` | lokales Datum `JJJJ-MM-TT` |
 | `updateHistoryForToday()` | Live-Zustand nach `history[heute]` |
-| `restoreTodayFromHistory()` | heutigen Tag in Zähler/Felder laden; unbekannte Projekte überspringen; `pauseActive` aus offener Pause rekonstruieren |
+| `restoreTodayFromHistory()` | heutigen Tag in Zähler/Felder laden (Arbeitsbeginn, Feierabend, Pausen immer übernommen, auch leer); unbekannte Projekte überspringen; `pauseActive` aus offener Pause rekonstruieren |
 
 ### `ze-timer.js`
 
@@ -246,7 +246,7 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 | `daysEqual(a,b)` | tiefer Vergleich zweier Tageseinträge |
 | `analyzeWeekFile(data)` | Tage einteilen: neu / unverändert / abweichend |
 | `mergeWeekFileIntoHistory(data)` | Tage in Historie schreiben (überschreibend) |
-| `loadTodayAsActiveState()` | importierten heutigen Tag als Live-Zustand laden |
+| `loadTodayAsActiveState()` | importierten heutigen Tag als Live-Zustand laden: unbekannte Projektnamen als neue Projekte anhängen (Config speichern), dann `restoreTodayFromHistory()`; Rückgabe Liste neuer Projekte bzw. `null` |
 
 ### `ze-pomodoro.js`
 

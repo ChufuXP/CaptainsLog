@@ -51,11 +51,12 @@ function applyWeekImport(data){
   const result = mergeWeekFileIntoHistory(data);
   const today = todayKey();
   const todayInFile = !!(data.days && data.days[today]);
-  const todayLoaded = todayInFile ? loadTodayAsActiveState() : false;
+  const addedProjects = todayInFile ? loadTodayAsActiveState() : null;
+  const todayLoaded = !!addedProjects;
   return {
     kw: data.kw, year: data.year, range: importDateRange(data),
     fresh: result.fresh, identical: result.identical, changed: result.changed,
-    todayInFile, todayLoaded
+    todayInFile, todayLoaded, addedProjects: addedProjects || []
   };
 }
 
@@ -120,7 +121,10 @@ function renderWeekSummary(res){
     if(res.changed>0)   parts.push(`<span class="num">${res.changed}</span> überschrieben`);
     if(res.todayInFile){
       parts.push(res.todayLoaded ? `heutiger Tag als aktiver Stand geladen`
-                                  : `heutiger Tag nicht geladen (Projektnamen passen nicht)`);
+                                  : `heutiger Tag nicht geladen`);
+      if(res.addedProjects.length){
+        parts.push(`neue Projekte: ${res.addedProjects.map(escapeHtml).join(', ')}`);
+      }
     }
     parts.push(`Historie: <span class="num">${Object.keys(history).length}</span> Tag${Object.keys(history).length===1?'':'e'}`);
     document.getElementById('weekSummary').innerHTML = parts.join(' · ');

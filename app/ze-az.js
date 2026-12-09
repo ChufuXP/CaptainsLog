@@ -612,34 +612,31 @@ function mergeWeekFileIntoHistory(data){
   };
 }
 
-// Lädt den heutigen Tag aus der Historie in den aktiven Stand (ruft restoreTodayFromHistory,
-// setzt zusätzlich active=0 und triggert UI-Updates)
+// Lädt den heutigen Tag aus der Historie in den aktiven Stand.
+// Projektnamen, die nicht in der Konfiguration stehen, werden als neue
+// Projekte angehängt, damit keine Zeit verloren geht.
+// Rückgabe: Liste der neu angelegten Projekte, oder null wenn kein Eintrag.
 function loadTodayAsActiveState(){
-  const k = todayKey();
-  const h = history[k];
-  if(!h) return false;
-  // Counter-Wiederherstellung nur bei Projektnamen-Match
-  const nameMatch = Object.keys(h.projects||{}).every(n => labels.indexOf(n) !== -1);
-  if(!nameMatch) return false;
-  commitActive();
-  const restored = Array(count).fill(0);
-  let total = 0;
-  for(const [name, sec] of Object.entries(h.projects)){
-    const idx = labels.indexOf(name);
-    restored[idx] = sec * 1000;
-    total += sec * 1000;
+  const h = history[todayKey()];
+  if(!h) return null;
+  const added = [];
+  for(const name of Object.keys(h.projects||{})){
+    if(!name || labels.indexOf(name) !== -1) continue;
+    labels.push(name);
+    added.push(name);
   }
-  acc = restored; accTotal = total;
+  if(added.length){
+    count = labels.length;
+    saveConfig();
+  }
+  restoreTodayFromHistory();   // Zähler, Beginn, Feierabend, Pausen, pauseActive
   active = 0;
-  startTs = Date.now();
-  // Arbeitsbeginn + Pausen
-  if(h.arbeitsbeginn){ const inp = document.getElementById('azStart'); if(inp) inp.value = h.arbeitsbeginn; }
-  if(Array.isArray(h.pausen)){ pausen = h.pausen.map(p => ({von:p.von||'', bis:p.bis||''})); }
   buildButtons();
   renderPauseList();
   renderAzResults();
+  updateDayPhaseBtn();
   updateDisplay();
-  return true;
+  return added;
 }
 
 // ═══════════════════════════════════════════════════════════

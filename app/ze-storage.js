@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════
 // LOCALSTORAGE (Config + Historie)
 // ═══════════════════════════════════════════════════════════
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const HISTORY_KEY = 'captains_log_history_v1';
 const CONFIG_KEY  = 'captains_log_config_v1';
 const MIGRATED_KEY = 'captains_log_migrated_v1';
@@ -104,20 +104,14 @@ function restoreTodayFromHistory(){
     total += sec * 1000;
   }
   acc = restored; accTotal = total;
-  // Arbeitsbeginn und Pausen wiederherstellen
-  if(h.arbeitsbeginn){
-    const inp = document.getElementById('azStart');
-    if(inp) inp.value = h.arbeitsbeginn;
-  }
-  if(Array.isArray(h.pausen)){
-    pausen = h.pausen.map(p => ({von:p.von||'', bis:p.bis||''}));
-  }
+  // Arbeitsbeginn, Feierabend und Pausen immer übernehmen (auch leere Werte),
+  // damit beim Import des heutigen Tages kein alter Stand stehen bleibt
+  const startInp = document.getElementById('azStart');
+  if(startInp) startInp.value = h.arbeitsbeginn || '';
+  const endInp = document.getElementById('azEnd');
+  if(endInp) endInp.value = h.feierabend || '';
+  pausen = Array.isArray(h.pausen) ? h.pausen.map(p => ({von:p.von||'', bis:p.bis||''})) : [];
   // pauseActive aus offener Pause rekonstruieren
   pauseActive = pausen.some(p => p.von && !p.bis);
-  // Feierabend
-  if(h.feierabend){
-    const inp = document.getElementById('azEnd');
-    if(inp) inp.value = h.feierabend;
-  }
 }
 

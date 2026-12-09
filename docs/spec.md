@@ -1,6 +1,6 @@
 # Captain's Log – Anforderungen
 
-_Stand: Version 1.1.0 (09.12.2026). Maßgeblich ist der umgesetzte Code; dieses
+_Stand: Version 1.1.1 (09.12.2026). Maßgeblich ist der umgesetzte Code; dieses
 Dokument beschreibt ihn. Abweichungen zwischen Code und Dokument sind als
 Fehler im Dokument zu behandeln, sofern nicht in `stand.md` anders vermerkt._
 
@@ -255,8 +255,10 @@ Objekt `days`.
 3. Gibt es abweichende Tage: Rückfrage-Banner mit Datumsliste; „Ja,
    überschreiben" oder „Abbrechen". Sonst direkter Import.
 4. Import überschreibt die betroffenen Tage vollständig.
-5. Enthält die Datei den heutigen Tag, wird er als aktiver Stand geladen,
-   sofern alle Projektnamen zur Konfiguration passen.
+5. Enthält die Datei den heutigen Tag, wird er als aktiver Stand geladen
+   (Zähler, Arbeitsbeginn, Feierabend, Pausen inkl. laufender Pause).
+   Projektnamen, die nicht in der Konfiguration stehen, werden als neue
+   Projekte angehängt; die Meldung nennt sie.
 6. Meldung: Wochendatei „KW xx / jjjj geladen", Vollexport „Logbuch
    TT.MM.JJJJ – TT.MM.JJJJ geladen"; danach „x neu · y unverändert ·
    z überschrieben", Anzahl Tage der Historie. Die Meldung bleibt stehen, bis
