@@ -34,6 +34,9 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
   Eine frühere Fassung staffelte zwischen 6:00 und 6:30 minutengenau.
 - **Mobilbetrieb entfällt**; deshalb ist die Aufteilung in mehrere Dateien
   zulässig.
+- **Online-Betrieb** (09.12.2026): zusätzlich zu `file://` über GitHub Pages
+  aus dem Branch `release` (nur freigegebene Releases). Lokal und online
+  haben getrennte Daten.
 - **Keine ES-Module** wegen `file://`.
 - **Benutzerhandbuch** (`Benutzerhandbuch.md`) ist nicht Teil des Repos und
   entspricht dem Stand vor Juni 2026. Aktualisierung nur auf ausdrückliche
@@ -50,6 +53,9 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
   - Danach setzt Maik lokal den annotierten Tag `vX.Y.Z` auf den
     Release-Commit und pusht ihn (`git push origin vX.Y.Z`); die
     Claude-Sitzung kann keine Tags pushen.
+  - Zuletzt wird der Branch `release` auf den Release-Commit vorgespult
+    (`git push origin vX.Y.Z^{commit}:release`). GitHub Pages veröffentlicht
+    aus `release`; online ist damit immer nur das letzte Release.
   - Die Zwischenversionen 1.1.0–1.2.0 (alle 09.12.2026) bleiben in der
     Historie, erhalten aber keine Tags. Getaggt werden nur `v1.0.0`
     (`3613ea5`) und `v1.2.1`, beide nach Maiks Test von 1.2.1.
@@ -89,10 +95,13 @@ Die am 09.12.2026 festgelegte Reihenfolge ist abgearbeitet (Punkte 1–9,
 
 1. Test von 1.2.1 durch Maik in Chrome unter Windows 11
 2. Nach Freigabe: Tags `v1.0.0` und `v1.2.1` setzen (Punkt 10)
+3. Branch `release` auf 1.2.1 anlegen, GitHub Pages auf `release` / Root
+   umstellen (Settings → Pages)
 
 ## Unveröffentlicht
 
-Keine Änderungen seit 1.2.1.
+- Dokumentation: Online-Betrieb über GitHub Pages (Branch `release`)
+  aufgenommen; README nennt Pomodoro-Einstellungen im Konfigurationsschlüssel.
 
 ## Pflege dieses Dokuments
 

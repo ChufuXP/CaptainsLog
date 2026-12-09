@@ -1,8 +1,9 @@
 # Captain's Log
 
 Persönliche Zeiterfassung im Browser: Projektzeiten, Arbeitszeit und Pausen,
-Pomodoro, Wochenübersicht. Läuft lokal (`file://`) in Chrome – ohne Server,
-Build oder externe Abhängigkeiten. Oberfläche deutsch.
+Pomodoro, Wochenübersicht. Läuft in Chrome lokal (`file://`) oder online
+über GitHub Pages – ohne eigenen Server, Build oder externe Abhängigkeiten.
+Oberfläche deutsch.
 
 **Version:** 1.2.1 (Git-Tags `vX.Y.Z`) · **Zielplattform:** Chrome unter Windows 11
 
@@ -23,15 +24,27 @@ Build oder externe Abhängigkeiten. Oberfläche deutsch.
 
 ## Start
 
+**Online:** <https://chufuxp.github.io/CaptainsLog/app/> – zeigt das zuletzt
+freigegebene Release (Branch `release`), nicht den Entwicklungsstand.
+
+**Lokal:**
+
 1. Ordner `app/` vollständig herunterladen – alle Dateien müssen im selben
    Verzeichnis liegen.
 2. `app/index.html` per Doppelklick in Chrome öffnen.
-3. Erster Start: vorhandenes Logbuch (.json) laden oder mit Standard starten.
+
+Erster Start: vorhandenes Logbuch (.json) laden oder mit Standard starten.
+
+**Online und lokal haben getrennte Daten.** Der Browser speichert je
+Herkunft (`file://…` bzw. `https://chufuxp.github.io`); übertragen lässt
+sich nur per Logbuch-Export und -Import. Wer beide nutzt, sollte vor dem
+Wechsel exportieren und auf der anderen Seite importieren, sonst laufen die
+Daten auseinander.
 
 ## Daten und Sicherung
 
 - Speicherung ausschließlich im `localStorage` des Browsers:
-  - `captains_log_config_v1` – Projektnamen und Sollzeit
+  - `captains_log_config_v1` – Projektnamen, Sollzeit, Pomodoro-Einstellungen
   - `captains_log_history_v1` – Tageshistorie
   - `captains_log_migrated_v1` – Merker der einmaligen Schlüssel-Migration
 - Sicherung: Wochenübersicht → „💾 Logbuch exportieren"
@@ -39,7 +52,8 @@ Build oder externe Abhängigkeiten. Oberfläche deutsch.
 - Wiederherstellung: Startbildschirm („📂 Logbuch laden") oder
   Wochenübersicht → „📂 Logbuch importieren"
 
-Die Daten verlassen den Rechner nicht. Ein Löschen der Browserdaten löscht
+Die Daten verlassen den Rechner nicht – auch online liefert GitHub nur die
+App-Dateien aus; erfasste Zeiten bleiben im Browser. Ein Löschen der Browserdaten löscht
 auch das Logbuch – regelmäßig exportieren.
 
 ## Repository-Struktur

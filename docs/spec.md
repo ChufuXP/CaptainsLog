@@ -18,11 +18,11 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 | Bereich | Festlegung |
 |---|---|
 | Plattform | Chrome unter Windows 11 (Desktop). Mobilbetrieb ist keine Zielplattform mehr. |
-| Auslieferung | Lokale Dateien, Aufruf per Doppelklick (`file://`), kein Server, kein Build |
+| Auslieferung | Lokal per Doppelklick (`file://`) oder online über GitHub Pages aus dem Branch `release` (<https://chufuxp.github.io/CaptainsLog/app/>); kein eigener Server, kein Build. Beide Wege müssen funktionieren. |
 | Abhängigkeiten | Keine. Vanilla HTML/CSS/JS. Neue Bibliotheken nur nach ausdrücklicher Zustimmung. |
 | Module | Keine ES-Module (unter `file://` blockiert); klassische `<script src>` |
-| Netzwerk | Offline, keine Telemetrie |
-| Datenhaltung | `localStorage`, Sicherung über JSON-Export |
+| Netzwerk | Keine Netzwerkzugriffe der App, keine Telemetrie (online werden nur die App-Dateien geladen) |
+| Datenhaltung | `localStorage`, Sicherung über JSON-Export. Lokal und online sind getrennte Speicher (je Herkunft); Austausch nur über Export/Import. |
 | Sprache | Oberfläche deutsch |
 | Gestaltung | Dunkles Theme (Hintergrund `#111`), dunkelrote Akzente (`#4a0000`, `#6a0000`, `#c41010`), Schrift Segoe UI, max. Inhaltsbreite 440 px (Wochenübersicht breiter). Stil einheitlich mit den übrigen Apps des Autors. |
 | Name | „Captain's Log" (Titel, Tab-Titel, H1); Startbildschirm-Icon 🖖 |
