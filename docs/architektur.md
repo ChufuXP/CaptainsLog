@@ -1,6 +1,6 @@
 # Captain's Log – Architektur
 
-_Stand: Version 1.0.0 (07.12.2026). Abgeleitet aus dem Code in `app/`
+_Stand: Version 1.1.0 (09.12.2026). Abgeleitet aus dem Code in `app/`
 (Nachfolger von `Zeiterfassung_architektur.md`)._
 
 ## 1. Aufbau
@@ -69,7 +69,7 @@ let pendingJumpIdx = null;
 
 | Modul | Variable | Zweck |
 |---|---|---|
-| `ze-storage.js` | `APP_VERSION` | Versionskonstante (`'1.0.0'`), derzeit nicht ausgewertet; About-Box ist fest im HTML |
+| `ze-storage.js` | `APP_VERSION` | Versionskonstante (`'1.1.0'`), derzeit nicht ausgewertet; About-Box ist fest im HTML |
 | `ze-storage.js` | `HISTORY_KEY`, `CONFIG_KEY`, `MIGRATED_KEY`, `LEGACY_*_KEY` | Speicherschlüssel |
 | `ze-storage.js` | `history` | `{ 'JJJJ-MM-TT': DayEntry }` – überdeckt `window.history` im Skriptbereich |
 | `ze-storage.js` | `dirtyHistory` | Schreibbedarf für `flushHistory()` |

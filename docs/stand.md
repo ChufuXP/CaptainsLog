@@ -1,6 +1,6 @@
 # Captain's Log – Stand
 
-_Stand: 09.12.2026 · Version 1.0.0 · Git-Tag `v1.0.0`_
+_Stand: 09.12.2026 · Version 1.1.0_
 
 ## Aktueller Zustand
 
@@ -15,6 +15,7 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 | April–Mai 2026 | Umbenennung zu „Captain's Log" (Turns D–J): Startbildschirm, Config-Persistenz, neue Speicherschlüssel mit Migration, Import-Vergleichslogik mit Rückfrage, Kontrastanhebung, „Ungebucht" als fester Zähler, Pause-Pseudo-Button, Feierabend-Feld, Vollexport/-import, Historie aufräumen, Tag bearbeiten, Projekt-Sortierung. Version 0.9.1 (11.05.2026). |
 | Juni 2026 | Aufteilung in 11 Dateien (verhaltensneutral, 125/125 Funktionen erhalten). Ungebucht-Modell als abgeleiteter Restwert. Wochenübersicht der laufenden KW immer Mo–Fr mit 0-Einträgen und virtuellen Zukunftstagen. |
 | 07.12.2026 | Umzug in dieses Repository. Haupt-HTML umbenannt in `index.html`, Version 1.0.0. Dokumentation (`README.md`, `docs/`) aus Code und Entwicklungschats neu erstellt. |
+| 09.12.2026 | Version 1.1.0: Punkte 1 und 2 behoben, Anzahl eigener Projekte ohne Obergrenze (Details unter „Erledigt"). |
 
 ## Entscheidungen
 
@@ -32,6 +33,10 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
   entspricht dem Stand vor Juni 2026. Aktualisierung nur auf ausdrückliche
   Anweisung.
 - **Keine Lizenz** (alle Rechte vorbehalten).
+- **Versionierung** (ab 09.12.2026): Jede Änderung erhöht die Version –
+  Fehlerbehebung `x.y.Z`, neue Funktion `x.Y.0`. Zu pflegen in `APP_VERSION`
+  (`ze-storage.js`), About-Box (`index.html`), `README.md` und den Köpfen
+  von `docs/`.
 
 ## Bekannte Punkte (aus Code-Review beim Umzug, nicht behoben)
 
@@ -63,8 +68,9 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 9. **Abhängigkeit über die Ladereihenfolge:** `escapeHtml()` liegt in
    `ze-week.js`, wird aber in `ze-az.js` benutzt (funktioniert nur, weil erst
    zur Laufzeit aufgerufen). Kandidat für `ze-timer.js` (Helfer).
-10. **Git-Tag `v1.0.0` fehlt:** README und dieses Dokument nennen ihn, im
-    Repository existiert er nicht.
+10. **Git-Tags fehlen:** `v1.0.0` wurde in README und diesem Dokument genannt
+    (Angabe am 09.12.2026 entfernt), existiert im Repository aber nicht;
+    auch für spätere Versionen gibt es keine Tags.
 11. **Version an drei Stellen:** `APP_VERSION` (`ze-storage.js`), About-Box
     (`index.html`, fest) und Dokumentation.
 
