@@ -21,7 +21,7 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 | 09.12.2026 | Version 1.1.3: Befund 12 behoben. |
 | 09.12.2026 | Version 1.1.4: Befund 13 behoben. |
 | 09.12.2026 | Version 1.2.0: Pomodoro-Einstellungen werden gespeichert (Punkt 5). |
-| 09.12.2026 | Version 1.2.1: Aufräumen: Punkte 6–9 und 11. |
+| 09.12.2026 | Version 1.2.1: Aufräumen: Punkte 6–9 und 11; Release-Vorgehen und Online-Betrieb festgelegt. Erstes Release nach dem Umzug (Test durch Maik bestanden). |
 
 ## Entscheidungen
 
@@ -50,25 +50,26 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
     Version erhöhen (Fehlerbehebungen `x.y.Z`, neue Funktionen `x.Y.0`) in
     `APP_VERSION`/`APP_DATE` (`ze-storage.js`), `README.md` und den Köpfen
     von `docs/`; Abschnitt „Unveröffentlicht" in „Erledigt" übernehmen.
-  - Danach setzt Maik lokal den annotierten Tag `vX.Y.Z` auf den
-    Release-Commit und pusht ihn (`git push origin vX.Y.Z`); die
-    Claude-Sitzung kann keine Tags pushen.
-  - Zuletzt wird der Branch `release` auf den Release-Commit vorgespult
-    (`git push origin vX.Y.Z^{commit}:release`). GitHub Pages veröffentlicht
-    aus `release`; online ist damit immer nur das letzte Release.
-  - Die Zwischenversionen 1.1.0–1.2.0 (alle 09.12.2026) bleiben in der
-    Historie, erhalten aber keine Tags. Getaggt werden nur `v1.0.0`
-    (`3613ea5`) und `v1.2.1`, beide nach Maiks Test von 1.2.1.
+  - Danach wird der Branch `release` auf den Release-Commit vorgespult
+    (`git push origin <commit>:release`, durch Claude). GitHub Pages
+    veröffentlicht aus `release`; online ist damit immer nur das letzte
+    Release.
+  - **Keine Git-Tags** (Entscheidung 09.12.2026): Maik kann lokal kein Git
+    nutzen, die Claude-Sitzung keine Tags pushen. Releases markiert allein
+    der Branch `release`; jedes Release wird mit Commit-Hash in der Tabelle
+    „Releases" festgehalten. Dieser Eintrag folgt als eigener Commit auf
+    `main` nach dem Release-Commit und gilt nicht als unveröffentlichte
+    Änderung.
+  - Die Zwischenversionen 1.1.0–1.2.0 (alle 09.12.2026) waren nie
+    freigegeben; erstes Release nach dem Umzug ist 1.2.1.
 
-## Bekannte Punkte (aus Code-Review beim Umzug, nicht behoben)
+## Bekannte Punkte (aus Code-Review beim Umzug)
 
 Jeder Punkt ist eine eigene Aufgabe (Fehlerbehebung bzw. Anforderung klären,
 danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 „Erledigt".
 
-10. **Git-Tags fehlen auf GitHub:** Nach Maiks Test von 1.2.1 `v1.0.0` auf
-    `3613ea5` und `v1.2.1` auf den Release-Commit von 1.2.1 setzen (siehe
-    „Versionierung und Releases").
+Derzeit keine offenen Punkte.
 
 ## Erledigt
 
@@ -87,21 +88,25 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 | 09.12.2026 | 8 – doppelte ISO-Woche (1.2.1) | `isoWeek()` entfernt; Wochenübersicht nutzt `isoWeekWithMonday()` (für 2020–2035 tagesgenau gleich geprüft). |
 | 09.12.2026 | 9 – Ladereihenfolge (1.2.1) | `escapeHtml()` und `isoWeekWithMonday()` liegen jetzt in `ze-timer.js` vor allen Nutzern. |
 | 09.12.2026 | 11 – Version an mehreren Stellen (1.2.1) | About-Box liest `APP_VERSION`/`APP_DATE`; die Version steht nicht mehr im HTML. Speicherschlüssel-Text der About-Box um Pomodoro ergänzt. |
+| 09.12.2026 | 10 – Git-Tags (1.2.1) | Entschieden: keine Tags. Releases markiert der Branch `release`, Nachweis in der Tabelle „Releases". |
+| 09.12.2026 | Online-Betrieb (1.2.1) | Dokumentation: Online-Betrieb über GitHub Pages aus dem Branch `release`; README nennt Pomodoro-Einstellungen im Konfigurationsschlüssel. |
+
+## Releases
+
+| Version | Datum | Commit (`release`) | Bemerkung |
+|---|---|---|---|
+| 1.0.0 | 07.12.2026 | `3613ea5` | Umzug in dieses Repository (nachträglich eingetragen) |
 
 ## Nächste Schritte
 
-Die am 09.12.2026 festgelegte Reihenfolge ist abgearbeitet (Punkte 1–9,
-11–13 und Projektanzahl erledigt).
+Alle Punkte aus dem Code-Review und die Befunde 12–13 sind erledigt.
 
-1. Test von 1.2.1 durch Maik in Chrome unter Windows 11
-2. Nach Freigabe: Tags `v1.0.0` und `v1.2.1` setzen (Punkt 10)
-3. Branch `release` auf 1.2.1 anlegen, GitHub Pages auf `release` / Root
-   umstellen (Settings → Pages)
+1. GitHub Pages auf Branch `release` / Root umstellen (Settings → Pages,
+   durch Maik)
 
 ## Unveröffentlicht
 
-- Dokumentation: Online-Betrieb über GitHub Pages (Branch `release`)
-  aufgenommen; README nennt Pomodoro-Einstellungen im Konfigurationsschlüssel.
+Keine Änderungen seit 1.2.1.
 
 ## Pflege dieses Dokuments
 
