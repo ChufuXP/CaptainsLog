@@ -57,18 +57,31 @@ renderDateDisplay();
 // ═══════════════════════════════════════════════════════════
 // Datum, zu dem der aktive Stand gehört.
 let currentDayKey = todayKey();
+// true nach einem Tageswechsel ohne Bedienung: kein Zähler läuft, bis zur
+// ersten Bedienung (sonst zählte „Ungebucht" die Nacht mit).
+let dayIdle = false;
 
 // Prüft, ob das Datum gewechselt hat. Wenn ja: Vortag abschließen und den
 // neuen Tag leer beginnen. Aufruf im Takt und vor jeder Bedienung, weil der
 // Takt bei schlafendem Rechner ruht und ein Klick sonst zuerst käme.
-function checkDayRollover(){
+// fromInteraction: true, wenn eine Bedienung die Prüfung auslöst – dann
+// beginnt der neue Tag sofort, sonst erst mit der ersten Bedienung.
+function checkDayRollover(fromInteraction){
   const newKey = todayKey();
   if(newKey === currentDayKey) return false;
   const oldKey = currentDayKey;
   currentDayKey = newKey;
   closeDay(oldKey);
   startNewDay();
+  dayIdle = !fromInteraction;
   return true;
+}
+
+// Erste Bedienung nach einem Tageswechsel: Zähler ab jetzt laufen lassen.
+function endDayIdle(){
+  if(!dayIdle) return;
+  dayIdle = false;
+  startTs = Date.now();
 }
 
 // Schließt den Vortag um 23:59 ab (kleinste Einheit der Zeitfelder):
@@ -121,11 +134,11 @@ function startNewDay(){
 // Vor jeder Bedienung prüfen (Capture-Phase: läuft vor den Handlern)
 for(const type of ['pointerdown','click','keydown','input','change']){
   document.addEventListener(type, ()=>{
-    try{ checkDayRollover(); }catch(e){ console.error('Tageswechsel Fehler:', e); }
+    try{ checkDayRollover(true); endDayIdle(); }catch(e){ console.error('Tageswechsel Fehler:', e); }
   }, true);
 }
 document.addEventListener('visibilitychange', ()=>{
-  if(!document.hidden){ try{ checkDayRollover(); }catch(e){ console.error('Tageswechsel Fehler:', e); } }
+  if(!document.hidden){ try{ checkDayRollover(false); }catch(e){ console.error('Tageswechsel Fehler:', e); } }
 });
 
 // ── Helpers (Duplikate unten entfernt) ────────────────────
@@ -234,7 +247,8 @@ document.addEventListener('keydown',e=>{
 // ═══════════════════════════════════════════════════════════
 let tickCounter = 0;
 setInterval(()=>{
-  try{ checkDayRollover(); }catch(e){ console.error('Tageswechsel Fehler:', e); }
+  try{ checkDayRollover(false); }catch(e){ console.error('Tageswechsel Fehler:', e); }
+  if(dayIdle) startTs = Date.now();   // nach Tageswechsel: Zähler ruhen bis zur ersten Bedienung
   try{ freezeIfFeierabend(); }catch(e){ console.error('freezeIfFeierabend Fehler:', e); }
   try{ pomoTick(); }catch(e){ console.error('pomoTick Fehler:', e); }
   try{ updateDisplay(); }catch(e){ console.error('updateDisplay Fehler:', e); }

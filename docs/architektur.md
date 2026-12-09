@@ -1,6 +1,6 @@
 # Captain's Log – Architektur
 
-_Stand: Version 1.1.3 (09.12.2026). Abgeleitet aus dem Code in `app/`
+_Stand: Version 1.1.4 (09.12.2026). Abgeleitet aus dem Code in `app/`
 (Nachfolger von `Zeiterfassung_architektur.md`)._
 
 ## 1. Aufbau
@@ -69,7 +69,7 @@ let pendingJumpIdx = null;
 
 | Modul | Variable | Zweck |
 |---|---|---|
-| `ze-storage.js` | `APP_VERSION` | Versionskonstante (`'1.1.3'`), derzeit nicht ausgewertet; About-Box ist fest im HTML |
+| `ze-storage.js` | `APP_VERSION` | Versionskonstante (`'1.1.4'`), derzeit nicht ausgewertet; About-Box ist fest im HTML |
 | `ze-storage.js` | `HISTORY_KEY`, `CONFIG_KEY`, `MIGRATED_KEY`, `LEGACY_*_KEY` | Speicherschlüssel |
 | `ze-storage.js` | `history` | `{ 'JJJJ-MM-TT': DayEntry }` – überdeckt `window.history` im Skriptbereich |
 | `ze-storage.js` | `dirtyHistory` | Schreibbedarf für `flushHistory()` |
@@ -141,7 +141,7 @@ DayEntry = {
 
 | Takt | Aktion |
 |---|---|
-| jeder Tick | `checkDayRollover()`, `freezeIfFeierabend()`, `pomoTick()`, `updateDisplay()` (rendert auch Arbeitszeit-Ergebnisse und Pomodoro) |
+| jeder Tick | `checkDayRollover(false)`, bei `dayIdle` `startTs` auf jetzt, `freezeIfFeierabend()`, `pomoTick()`, `updateDisplay()` (rendert auch Arbeitszeit-Ergebnisse und Pomodoro) |
 | jeder Tick, wenn Korrekturfenster offen | `renderAdjDisplay()` |
 | alle 16 Ticks (4 s), wenn Wochen-Tab aktiv | `updateHistoryForToday()`, `renderWeekView()` |
 | alle 240 Ticks (60 s) | `updateHistoryForToday()`, `flushHistory()` |
@@ -337,7 +337,8 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 | `startWithDefaults()` | Start mit Standard |
 | `applyWeekFileAsStartup(data)` | Projekte/Sollzeit/Historie aus Datei |
 | `renderDateDisplay()` | Datumszeile unter dem Titel |
-| `checkDayRollover()` | Datumswechsel erkennen (`currentDayKey`), dann `closeDay()` + `startNewDay()` |
+| `checkDayRollover(fromInteraction)` | Datumswechsel erkennen (`currentDayKey`), dann `closeDay()` + `startNewDay()`; ohne Bedienung `dayIdle` setzen |
+| `endDayIdle()` | erste Bedienung nach Tageswechsel: `dayIdle` aufheben, Zähler ab jetzt |
 | `closeDay(dateKey)` | Vortag um 23:59 abschließen und in die Historie schreiben |
 | `startNewDay()` | aktiven Stand leeren, ggf. vorhandenen Eintrag für heute laden, UI neu aufbauen |
 

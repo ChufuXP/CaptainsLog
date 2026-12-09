@@ -1,6 +1,6 @@
 # Captain's Log – Anforderungen
 
-_Stand: Version 1.1.3 (09.12.2026). Maßgeblich ist der umgesetzte Code; dieses
+_Stand: Version 1.1.4 (09.12.2026). Maßgeblich ist der umgesetzte Code; dieses
 Dokument beschreibt ihn. Abweichungen zwischen Code und Dokument sind als
 Fehler im Dokument zu behandeln, sofern nicht in `stand.md` anders vermerkt._
 
@@ -284,6 +284,10 @@ Rechners), gilt:
 - **Neuer Tag:** beginnt leer – keine Zähler, kein Arbeitsbeginn, keine
   Pausen, „Ungebucht" aktiv. Liegt für den neuen Tag schon ein Eintrag in
   der Historie vor, wird er geladen.
+- **Zähler ruhen bis zur ersten Bedienung** (Klick, Taste, Eingabe), wenn
+  der Wechsel ohne Bedienung erkannt wurde (App über Nacht offen). Löst eine
+  Bedienung den Wechsel aus (z. B. nach Ruhezustand), zählt sie bereits als
+  erste Bedienung.
 - Geprüft wird im Takt und vor jeder Bedienung, damit ein Klick nach dem
   Aufwachen nicht noch auf den Vortag gebucht wird.
 

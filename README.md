@@ -4,7 +4,7 @@ Persönliche Zeiterfassung im Browser: Projektzeiten, Arbeitszeit und Pausen,
 Pomodoro, Wochenübersicht. Läuft lokal (`file://`) in Chrome – ohne Server,
 Build oder externe Abhängigkeiten. Oberfläche deutsch.
 
-**Version:** 1.1.3 · **Zielplattform:** Chrome unter Windows 11
+**Version:** 1.1.4 · **Zielplattform:** Chrome unter Windows 11
 
 ## Funktionen
 
