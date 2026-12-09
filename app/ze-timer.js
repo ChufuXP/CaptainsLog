@@ -59,4 +59,18 @@ function fmtTod(sec){ sec=((sec%86400)+86400)%86400; return String(Math.floor(se
 function parseTime(s){ if(!s)return null; const[h,m]=s.split(':').map(Number); return h*3600+m*60; }
 function nowSec(){ const n=new Date(); return n.getHours()*3600+n.getMinutes()*60+n.getSeconds(); }
 function secToHHMM(s){ return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor((s%3600)/60)).padStart(2,'0'); }
-
+// ISO-Woche inkl. Montag-Datum für einen gegebenen Datumsstring
+function isoWeekWithMonday(dateStr){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m-1, d));
+  const day = dt.getUTCDay() || 7;
+  // Donnerstag der aktuellen Woche → ISO-Jahr bestimmen
+  const thu = new Date(dt); thu.setUTCDate(dt.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(thu.getUTCFullYear(),0,1));
+  const week = Math.ceil((((thu - yearStart)/86400000) + 1) / 7);
+  // Montag der aktuellen Woche
+  const mon = new Date(dt); mon.setUTCDate(dt.getUTCDate() + 1 - day);
+  const mondayKey = mon.getUTCFullYear()+'-'+String(mon.getUTCMonth()+1).padStart(2,'0')+'-'+String(mon.getUTCDate()).padStart(2,'0');
+  return { year: thu.getUTCFullYear(), week, mondayKey };
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }

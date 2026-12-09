@@ -1,6 +1,6 @@
 # Captain's Log – Architektur
 
-_Stand: Version 1.2.0 (09.12.2026). Abgeleitet aus dem Code in `app/`
+_Stand: Version 1.2.1 (09.12.2026). Abgeleitet aus dem Code in `app/`
 (Nachfolger von `Zeiterfassung_architektur.md`)._
 
 ## 1. Aufbau
@@ -18,17 +18,17 @@ Alle Dateien müssen im **selben Verzeichnis** liegen.
 
 | Datei | Zeilen | Inhalt |
 |---|---:|---|
-| `index.html` | 330 | HTML-Gerüst aller Tabs und Fenster, `<link>` CSS, `<script src>` JS |
-| `zeiterfassung.css` | 307 | Gesamtes Styling |
-| `ze-state.js` | 31 | Globale Zustandsvariablen Projekt-Timer + Pomodoro |
-| `ze-storage.js` | 123 | Konstanten/Schlüssel, Migration, Laden/Speichern Config und Historie, Wiederherstellung des heutigen Tages |
-| `ze-timer.js` | 62 | Zeitmathematik (Ungebucht-Modell), Formatierung |
-| `ze-az.js` | 645 | Button-Aufbau und Anzeige, Pause-Logik, Arbeitszeit-Tab, Historie aufräumen, Zeitkorrektur, Export, Import-Analyse |
-| `ze-pomodoro.js` | 210 | Pomodoro-Logik, Warteschlange, Rendering, Ton |
-| `ze-dayedit.js` | 208 | Fenster „Tag bearbeiten" |
-| `ze-week.js` | 290 | Wochenübersicht, Import-Ablauf, HTML-Escaping |
-| `ze-settings.js` | 164 | Einstellungen-Tab, Arbeitsbeginn/Feierabend-Handler |
-| `ze-main.js` | 173 | Init/Bootstrap, Tab-Wechsel, Startbildschirm, Tastatur, Main-Loop |
+| `index.html` | 329 | HTML-Gerüst aller Tabs und Fenster, `<link>` CSS, `<script src>` JS |
+| `zeiterfassung.css` | 297 | Gesamtes Styling |
+| `ze-state.js` | 30 | Globale Zustandsvariablen Projekt-Timer + Pomodoro |
+| `ze-storage.js` | 122 | Konstanten/Schlüssel, Migration, Laden/Speichern Config und Historie, Wiederherstellung des heutigen Tages |
+| `ze-timer.js` | 76 | Zeitmathematik (Ungebucht-Modell), Formatierung, ISO-Woche, HTML-Escaping |
+| `ze-az.js` | 625 | Button-Aufbau und Anzeige, Pause-Logik, Arbeitszeit-Tab, Historie aufräumen, Zeitkorrektur, Export, Import-Analyse |
+| `ze-pomodoro.js` | 222 | Pomodoro-Logik, Warteschlange, Rendering, Ton |
+| `ze-dayedit.js` | 209 | Fenster „Tag bearbeiten" |
+| `ze-week.js` | 298 | Wochenübersicht, Import-Ablauf |
+| `ze-settings.js` | 165 | Einstellungen-Tab, Arbeitsbeginn/Feierabend-Handler |
+| `ze-main.js` | 270 | Init/Bootstrap, Tab-Wechsel, Startbildschirm, Tageswechsel, Tastatur, Main-Loop |
 
 **Ladereihenfolge** (in `index.html` festgelegt, verbindlich):
 
@@ -45,7 +45,6 @@ state → storage → timer → az → pomodoro → dayedit → week → setting
 
 ```js
 const UNBOOKED_LABEL = 'Ungebucht';
-const PAUSE_IDX = -1;            // ungenutzt (Pause hat keinen acc-Slot)
 
 let count    = 4;                // Anzahl Slots inkl. Ungebucht (Index 0)
 let active   = 0;                // Index des laufenden Zählers
@@ -69,12 +68,14 @@ let pendingJumpIdx = null;
 
 | Modul | Variable | Zweck |
 |---|---|---|
-| `ze-storage.js` | `APP_VERSION` | Versionskonstante (`'1.2.0'`), derzeit nicht ausgewertet; About-Box ist fest im HTML |
+| `ze-storage.js` | `APP_VERSION`, `APP_DATE` | Version (`'1.2.1'`) und Stand; die About-Box liest beide beim Start |
 | `ze-storage.js` | `HISTORY_KEY`, `CONFIG_KEY`, `MIGRATED_KEY`, `LEGACY_*_KEY` | Speicherschlüssel |
 | `ze-storage.js` | `history` | `{ 'JJJJ-MM-TT': DayEntry }` – überdeckt `window.history` im Skriptbereich |
 | `ze-storage.js` | `dirtyHistory` | Schreibbedarf für `flushHistory()` |
 | `ze-az.js` | `histPendingKeys` | zum Löschen vorgemerkte Wochen |
 | `ze-pomodoro.js` | `POMO_COLORS`, `POMO_LABELS`, `POMO_ICONS` | Darstellung je Phase |
+| `ze-pomodoro.js` | `POMO_LIMITS` | Einstellbereiche der Pomodoro-Werte |
+| `ze-main.js` | `currentDayKey`, `dayIdle` | Datum des aktiven Stands; Zähler ruhen nach Tageswechsel bis zur ersten Bedienung |
 | `ze-dayedit.js` | `dayEditState` | Entwurf des bearbeiteten Tages inkl. `_inputs` |
 | `ze-week.js` | `pendingWeekImport` | Importdaten während Rückfrage |
 | `ze-settings.js` | `tempAccSnapshot` | Zählerstände beim Umsortieren |
@@ -159,7 +160,6 @@ Querbezüge über die Ladereihenfolge hinweg:
 
 | Aufrufer | Ruft | Definiert in |
 |---|---|---|
-| `ze-az.js` `appendProjBtn` | `escapeHtml` | `ze-week.js` |
 | `ze-az.js` `onPauseBtnClick` | `onAzStartChange` | `ze-settings.js` |
 | `ze-az.js` `updateDisplay` | `renderPomoDisplay` | `ze-pomodoro.js` |
 | `ze-az.js` `setActiveUser` | `renderPomoDisplay` | `ze-pomodoro.js` |
@@ -178,10 +178,10 @@ am Ende von `<body>`):
 | `ze-week.js` | `change`-Listener für `#weekFileInp` |
 | `ze-main.js` | Bootstrap, Startdatei-Listener, Tastatur-Listener, Main-Loop |
 
-Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
-`isoWeekWithMonday()` (`ze-az.js`) getrennt berechnet.
+Gemeinsame Helfer für mehrere Module (`isoWeekWithMonday`, `escapeHtml`)
+liegen in `ze-timer.js`, also vor allen Nutzern.
 
-## 8. Funktionsverzeichnis (130 Funktionen inkl. Bootstrap-IIFE)
+## 8. Funktionsverzeichnis (134 Funktionen inkl. Bootstrap-IIFE)
 
 ### `ze-storage.js`
 
@@ -211,6 +211,8 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 | `parseTime(s)` | `'HH:MM'` → Sekunden seit Mitternacht |
 | `nowSec()` | aktuelle Uhrzeit in Sekunden seit Mitternacht |
 | `secToHHMM(s)` | Sekunden → `HH:MM` |
+| `isoWeekWithMonday(dateStr)` | ISO-Jahr, -Woche und Montag (`mondayKey`) |
+| `escapeHtml(s)` | HTML-Escaping (wandelt Nicht-Strings vorher um) |
 
 ### `ze-az.js`
 
@@ -241,11 +243,9 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 | `renderAdjDisplay()` | Aktuell/Vorschau/Delta anzeigen |
 | `applyAdjust()` | Korrektur auf `acc` anwenden, speichern |
 | `dl(blob, name)` | Download auslösen |
-| `isoWeekWithMonday(dateStr)` | ISO-Jahr, -Woche und Montag |
 | `buildFullExport()` | Exportobjekt aus gesamter Historie |
 | `exportFullFile()` | Export speichern und herunterladen |
 | `validateWeekFile(data)` | Importdatei prüfen; Fehlertext oder `null` |
-| `daysEqualField(a,b,field)` | ungenutzt |
 | `daysEqual(a,b)` | tiefer Vergleich zweier Tageseinträge |
 | `analyzeWeekFile(data)` | Tage einteilen: neu / unverändert / abweichend |
 | `mergeWeekFileIntoHistory(data)` | Tage in Historie schreiben (überschreibend) |
@@ -263,7 +263,6 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 | `pomoTick()` | Restzeit aktualisieren, Phasenende behandeln |
 | `generateQueue()` | Phasenfolge bis zur nächsten langen Pause |
 | `queueItemLabel(it)` | Bezeichnung eines Eintrags |
-| `queueItemDurationMs(it)` | ungenutzt |
 | `queueItemDurationLabel(it)` | Dauer als Text |
 | `renderPomoQueue()` | Warteschlange rendern |
 | `jumpToQueueItem(idx)` / `cancelJump()` / `confirmJump()` | Sprung mit Rückfrage |
@@ -296,10 +295,8 @@ Doppelte Logik: ISO-Woche wird in `isoWeek()` (`ze-week.js`) und
 |---|---|
 | `secToHH00(sec)` | gerundete Stunden `HH:00` |
 | `secToHMM(sec)` | `H:MM` |
-| `isoWeek(dateStr)` | ISO-Jahr und -Woche |
 | `isoKey(w)` / `isoLabel(w)` | Sortierschlüssel / Beschriftung „KW xx / jjjj" |
 | `dayInfo(dateStr)` | Wochentagskürzel und `TT.MM.` |
-| `escapeHtml(s)` | HTML-Escaping (global genutzt) |
 | `handleWeekFile(file)` | Import lesen, prüfen, analysieren; ggf. Rückfrage |
 | `applyWeekImport(data)` | Import anwenden, heutigen Tag laden |
 | `importDateRange(data)` | Zeitraum der Tage einer Import-Datei als Text |

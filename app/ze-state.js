@@ -2,7 +2,6 @@
 // PROJECT TIMER STATE
 // ═══════════════════════════════════════════════════════════
 const UNBOOKED_LABEL = 'Ungebucht';
-const PAUSE_IDX = -1; // Pseudo-Index für Pause (kein acc-Slot)
 
 let count    = 4;
 let active   = 0;            // 0 = Ungebucht initial

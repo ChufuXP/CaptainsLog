@@ -1,6 +1,6 @@
 # Captain's Log – Stand
 
-_Stand: 09.12.2026 · Version 1.2.0_
+_Stand: 09.12.2026 · Version 1.2.1_
 
 ## Aktueller Zustand
 
@@ -21,6 +21,7 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 | 09.12.2026 | Version 1.1.3: Befund 12 behoben. |
 | 09.12.2026 | Version 1.1.4: Befund 13 behoben. |
 | 09.12.2026 | Version 1.2.0: Pomodoro-Einstellungen werden gespeichert (Punkt 5). |
+| 09.12.2026 | Version 1.2.1: Aufräumen: Punkte 6–9 und 11. |
 
 ## Entscheidungen
 
@@ -40,8 +41,9 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 - **Keine Lizenz** (alle Rechte vorbehalten).
 - **Versionierung** (ab 09.12.2026): Jede Änderung erhöht die Version –
   Fehlerbehebung `x.y.Z`, neue Funktion `x.Y.0`. Zu pflegen in `APP_VERSION`
-  (`ze-storage.js`), About-Box (`index.html`), `README.md` und den Köpfen
-  von `docs/`.
+  und `APP_DATE` (`ze-storage.js`; die About-Box liest beide), `README.md`
+  und den Köpfen von `docs/`. Jede Version erhält einen Git-Tag `vX.Y.Z`
+  (annotiert) auf ihren Commit.
 
 ## Bekannte Punkte (aus Code-Review beim Umzug, nicht behoben)
 
@@ -49,24 +51,10 @@ Jeder Punkt ist eine eigene Aufgabe (Fehlerbehebung bzw. Anforderung klären,
 danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 „Erledigt".
 
-6. **Veralteter Text:** Platzhalter der Wochenübersicht nennt noch
-   „TXT-Dateien" (`ze-week.js`, `renderWeekView`).
-7. **Ungenutzter Code:**
-   - JS: `APP_VERSION` (About-Box fest im HTML), `PAUSE_IDX`,
-     `daysEqualField()`, `queueItemDurationMs()`
-   - HTML: `#exportMsg`, `#dayEditTotalBox` (ID ungenutzt)
-   - CSS: `.total-diff*`, `.pomo-interrupt-hint`, `.import-export-row`,
-     `.ctrl-grid`, `.az-result-val.highlight`
-8. **Doppelte ISO-Wochen-Berechnung:** `isoWeek()` (`ze-week.js`) und
-   `isoWeekWithMonday()` (`ze-az.js`).
-9. **Abhängigkeit über die Ladereihenfolge:** `escapeHtml()` liegt in
-   `ze-week.js`, wird aber in `ze-az.js` benutzt (funktioniert nur, weil erst
-   zur Laufzeit aufgerufen). Kandidat für `ze-timer.js` (Helfer).
-10. **Git-Tags fehlen:** `v1.0.0` wurde in README und diesem Dokument genannt
-    (Angabe am 09.12.2026 entfernt), existiert im Repository aber nicht;
-    auch für spätere Versionen gibt es keine Tags.
-11. **Version an drei Stellen:** `APP_VERSION` (`ze-storage.js`), About-Box
-    (`index.html`, fest) und Dokumentation.
+10. **Git-Tags fehlen auf GitHub:** Festgelegt (09.12.2026): `v1.0.0` auf
+    `3613ea5`, ab `v1.1.2` jede Version. Die Claude-Sitzung konnte Tags nicht
+    pushen (Git-Proxy lehnt Tag-Pushes ab); sie müssen lokal gesetzt und
+    gepusht werden (Befehle im Sitzungsprotokoll vom 09.12.2026).
 
 ## Erledigt
 
@@ -80,17 +68,16 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 | 09.12.2026 | 12 – Zählen nach Feierabend (1.1.3) | `freezeIfFeierabend()` hält nur noch `startTs` auf jetzt und bucht keine Zeit mehr auf das aktive Projekt. |
 | 09.12.2026 | 13 – Ungebucht ab 00:00 (1.1.4) | Nach einem ohne Bedienung erkannten Tageswechsel ruhen die Zähler bis zur ersten Bedienung (`dayIdle`, `endDayIdle()`). |
 | 09.12.2026 | 5 – Pomodoro-Einstellungen speichern (1.2.0) | Längen, Zyklen, Ton und Auto-Start stehen als `pomo` in der Konfiguration; gespeichert bei jeder Änderung, übernommen beim Start (`applyPomoConfig()`). Nicht Teil des Logbuch-Exports. |
+| 09.12.2026 | 6 – veralteter Text (1.2.1) | Platzhalter der Wochenübersicht nennt „Logbuch (.json)" statt „TXT-Dateien". |
+| 09.12.2026 | 7 – ungenutzter Code (1.2.1) | Entfernt: `PAUSE_IDX`, `daysEqualField()`, `queueItemDurationMs()`, `#exportMsg`, ID `#dayEditTotalBox`, CSS `.total-diff*`, `.pomo-interrupt-hint`, `.import-export-row`, `.ctrl-grid`, `.az-result-val.highlight`. `APP_VERSION` wird jetzt genutzt (Punkt 11). |
+| 09.12.2026 | 8 – doppelte ISO-Woche (1.2.1) | `isoWeek()` entfernt; Wochenübersicht nutzt `isoWeekWithMonday()` (für 2020–2035 tagesgenau gleich geprüft). |
+| 09.12.2026 | 9 – Ladereihenfolge (1.2.1) | `escapeHtml()` und `isoWeekWithMonday()` liegen jetzt in `ze-timer.js` vor allen Nutzern. |
+| 09.12.2026 | 11 – Version an mehreren Stellen (1.2.1) | About-Box liest `APP_VERSION`/`APP_DATE`; die Version steht nicht mehr im HTML. Speicherschlüssel-Text der About-Box um Pomodoro ergänzt. |
 
 ## Nächste Schritte
 
-Festgelegte Reihenfolge (09.12.2026):
-
-1. Punkte 1–3 als Fehlerbehebungen
-2. Neue Anforderung: Anzahl eigener Projekte ohne Obergrenze, Darstellung
-   unverändert einspaltig
-3. Punkt 4 erst testen, dann beheben
-4. Punkt 5 klären
-5. Punkte 6–11 als gemeinsame Aufräumaufgabe
+Die am 09.12.2026 festgelegte Reihenfolge ist abgearbeitet (Punkte 1–9,
+11–13 und Projektanzahl erledigt). Offen: Punkt 10 (Tags auf GitHub pushen).
 
 ## Pflege dieses Dokuments
 

@@ -7,7 +7,7 @@ function buildButtons(){
 
   // Index 0: Ungebucht
   appendProjBtn(g, 0, true, false);
-  // Pause-Button (Pseudo-Index PAUSE_IDX = -1)
+  // Pause-Button (kein eigener acc-Slot)
   appendPauseBtn(g);
   // Index 1..count-1: User-Projekte
   for(let i=1; i<count; i++){
@@ -480,20 +480,6 @@ document.getElementById('adjustModal').addEventListener('click',e=>{if(e.target=
 // ═══════════════════════════════════════════════════════════
 function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
 
-// ISO-Woche inkl. Montag-Datum für einen gegebenen Datumsstring
-function isoWeekWithMonday(dateStr){
-  const [y,m,d] = dateStr.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m-1, d));
-  const day = dt.getUTCDay() || 7;
-  // Donnerstag der aktuellen Woche → ISO-Jahr bestimmen
-  const thu = new Date(dt); thu.setUTCDate(dt.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(thu.getUTCFullYear(),0,1));
-  const week = Math.ceil((((thu - yearStart)/86400000) + 1) / 7);
-  // Montag der aktuellen Woche
-  const mon = new Date(dt); mon.setUTCDate(dt.getUTCDate() + 1 - day);
-  const mondayKey = mon.getUTCFullYear()+'-'+String(mon.getUTCMonth()+1).padStart(2,'0')+'-'+String(mon.getUTCDate()).padStart(2,'0');
-  return { year: thu.getUTCFullYear(), week, mondayKey };
-}
 
 // Filtert Historie auf ISO-Woche des angegebenen Datums
 // Voll-Export: alle Tage der gesamten Historie, wochenübergreifend
@@ -541,9 +527,6 @@ function validateWeekFile(data){
   if(!data.days || typeof data.days !== 'object') return 'Feld „days" fehlt.';
   return null;
 }
-
-// daysEqual: jetzt mit feierabend
-function daysEqualField(a, b, field){ return (a[field]||'') === (b[field]||''); }
 
 // Vergleicht einen Tag aus Datei mit einem aus Historie (tief).
 // Rückgabe: true wenn alle relevanten Felder identisch sind.

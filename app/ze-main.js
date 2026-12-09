@@ -52,6 +52,8 @@ function renderDateDisplay(){
     new Date().toLocaleDateString('de-DE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 }
 renderDateDisplay();
+document.getElementById('abVersion').textContent = APP_VERSION;
+document.getElementById('abDate').textContent    = APP_DATE;
 
 // ═══════════════════════════════════════════════════════════
 // TAGESWECHSEL

@@ -2,15 +2,6 @@
 // ═══════════════════════════════════════════════════════════
 function secToHH00(sec){ return String(Math.round(sec/3600)).padStart(2,'0')+':00'; }
 function secToHMM(sec){ const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60); return h+':'+String(m).padStart(2,'0'); }
-function isoWeek(dateStr){
-  const [y,m,d] = dateStr.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m-1, d));
-  const day = dt.getUTCDay() || 7;
-  dt.setUTCDate(dt.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(dt.getUTCFullYear(),0,1));
-  const week = Math.ceil((((dt - yearStart)/86400000) + 1) / 7);
-  return { year: dt.getUTCFullYear(), week };
-}
 function isoKey(w){ return w.year*100 + w.week; }
 function isoLabel(w){ return 'KW '+String(w.week).padStart(2,'0')+' / '+w.year; }
 function dayInfo(dateStr){
@@ -19,7 +10,6 @@ function dayInfo(dateStr){
   const names = ['So','Mo','Di','Mi','Do','Fr','Sa'];
   return { name: names[dt.getDay()], ddmm: String(d).padStart(2,'0')+'.'+String(m).padStart(2,'0')+'.' };
 }
-function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 // Speichert zwischenzeitlich die geparste Wochendatei, während der Nutzer
 // das Bestätigungsbanner sieht.
@@ -187,16 +177,16 @@ function renderWeekView(){
   const weekGroups = [];
   let cur = null;
   for(const d of dates){
-    const w = isoWeek(d); const k = isoKey(w);
+    const w = isoWeekWithMonday(d); const k = isoKey(w);
     if(!cur || isoKey(cur.weekObj) !== k){ cur = { weekObj:w, key:k, dates:[], virtualDates:[] }; weekGroups.push(cur); }
     cur.dates.push(d);
   }
 
   // Laufende KW: immer Mo–Fr; zukünftige Tage als virtuelle Spalten
-  const todayWeekKey = isoKey(isoWeek(today));
+  const todayWeekKey = isoKey(isoWeekWithMonday(today));
   let curGroup = weekGroups.find(g => isoKey(g.weekObj) === todayWeekKey);
   if(!curGroup){
-    curGroup = { weekObj:isoWeek(today), key:todayWeekKey, dates:[], virtualDates:[] };
+    curGroup = { weekObj:isoWeekWithMonday(today), key:todayWeekKey, dates:[], virtualDates:[] };
     weekGroups.push(curGroup);
     weekGroups.sort((a,b) => a.key - b.key);
   }
@@ -208,7 +198,7 @@ function renderWeekView(){
   }
 
   if(weekGroups.every(g => g.allDates.length === 0)){
-    wrap.innerHTML = '<div class="week-placeholder">Noch keine Daten vorhanden. Buche Zeiten in der Erfassung oder importiere TXT-Dateien.</div>';
+    wrap.innerHTML = '<div class="week-placeholder">Noch keine Daten vorhanden. Buche Zeiten in der Erfassung oder importiere ein Logbuch (.json).</div>';
     return;
   }
 

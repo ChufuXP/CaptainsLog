@@ -44,7 +44,6 @@
   <div class="erf-daybtns">
     <button class="ctrl-btn full" id="dayPhaseBtn" onclick="onDayPhaseBtn()">▶ Arbeitsbeginn setzen</button>
   </div>
-  <div id="exportMsg"></div>
 
   <!-- Pomodoro -->
   <div class="pomo-display">
@@ -237,12 +236,12 @@
 
     <div class="sett-section-label">Über diese App</div>
     <div class="about-box">
-      <div>Version <span class="ab-val">1.2.0</span> · Stand <span class="ab-val">09.12.2026</span></div>
+      <div>Version <span class="ab-val" id="abVersion"></span> · Stand <span class="ab-val" id="abDate"></span></div>
       <div>Autor: <span class="ab-val">Maik Lindemann</span></div>
       <div>Generiert mit <span class="ab-val">Claude (Anthropic)</span></div>
       <div style="margin-top:.5rem">Läuft offline · keine Telemetrie</div>
       <div style="margin-top:.5rem">Datenhaltung: localStorage</div>
-      <div class="ab-sub">· captains_log_config_v1 (Projekte &amp; Sollzeit)</div>
+      <div class="ab-sub">· captains_log_config_v1 (Projekte, Sollzeit &amp; Pomodoro)</div>
       <div class="ab-sub">· captains_log_history_v1 (Tageshistorie)</div>
     </div>
   </div>
@@ -283,7 +282,7 @@
 <div class="modal-overlay" id="dayEditModal">
   <div class="modal modal-wide">
     <h2 id="dayEditTitle">Tag bearbeiten</h2>
-    <div id="dayEditTotalBox" class="day-edit-total">
+    <div class="day-edit-total">
       <span class="adj-info-label">Gebuchte Gesamtzeit</span>
       <span class="adj-info-val" id="dayEditTotal">00:00:00</span>
     </div>

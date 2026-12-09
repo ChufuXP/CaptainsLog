@@ -94,9 +94,6 @@ function queueItemLabel(it){
   if(it.phase==='short') return `Kurze Pause`;
   return `Lange Pause`;
 }
-function queueItemDurationMs(it){
-  return pomo[{focus:'focusMin',short:'shortMin',long:'longMin'}[it.phase]] * 60000;
-}
 function queueItemDurationLabel(it){
   const m = pomo[{focus:'focusMin',short:'shortMin',long:'longMin'}[it.phase]];
   return `${m} min`;

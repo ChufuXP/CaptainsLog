@@ -1,7 +1,8 @@
 // ═══════════════════════════════════════════════════════════
 // LOCALSTORAGE (Config + Historie)
 // ═══════════════════════════════════════════════════════════
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
+const APP_DATE    = '09.12.2026';   // Stand der Version (About-Box)
 const HISTORY_KEY = 'captains_log_history_v1';
 const CONFIG_KEY  = 'captains_log_config_v1';
 const MIGRATED_KEY = 'captains_log_migrated_v1';

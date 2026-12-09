@@ -25,11 +25,6 @@ h1{font-size:1.4rem;letter-spacing:.12em;color:#fff;margin-bottom:.3rem}
 .total-box{background:#1a1a1a;border:1px solid #2e2e2e;border-radius:10px;padding:.8rem 2.5rem;text-align:center;margin-bottom:1.8rem}
 .total-label{font-size:.7rem;color:#777;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.2rem}
 .total-time{font-size:2.2rem;font-variant-numeric:tabular-nums;color:#fff;letter-spacing:.04em}
-.total-diff{font-size:.72rem;margin-top:.35rem;letter-spacing:.04em;color:#777;font-variant-numeric:tabular-nums}
-.total-diff.ok{color:#5c5}
-.total-diff.warn{color:#e80}
-.total-diff.over{color:#58f}
-.total-diff.dim{color:#666}
 
 /* Project buttons */
 .buttons-grid{display:flex;flex-direction:column;gap:.65rem;width:100%;max-width:440px;margin-bottom:1.2rem}
@@ -62,7 +57,6 @@ h1{font-size:1.4rem;letter-spacing:.12em;color:#fff;margin-bottom:.3rem}
 .pomo-phase-label.short{color:#4a9}
 .pomo-phase-label.long{color:#48c}
 .pomo-countdown{font-size:2.5rem;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:#fff;line-height:1}
-.pomo-interrupt-hint{font-size:.7rem;color:#a80;margin-top:.25rem;letter-spacing:.02em}
 .pomo-right{display:flex;flex-direction:column;align-items:center;gap:.55rem;flex-shrink:0}
 .pomo-ring-wrap{position:relative;width:62px;height:62px;cursor:pointer}
 .pomo-ring-wrap svg{position:absolute;inset:0;transform:rotate(-90deg)}
@@ -139,7 +133,6 @@ input[type=time]:focus{border-color:#c41010}
 .az-result-row:last-child{border-bottom:none}
 .az-result-label{font-size:.78rem;color:#888}
 .az-result-val{font-size:.92rem;font-variant-numeric:tabular-nums;color:#ccc}
-.az-result-val.highlight{color:#fff;font-weight:600}
 .az-result-val.bigfeier{color:#ef5050;font-weight:600;font-size:1rem}
 .az-result-val.ok{color:#5c5}
 .az-result-val.warn{color:#e80}
@@ -151,7 +144,6 @@ input[type=time]:focus{border-color:#c41010}
 .az-legal-note{font-size:.68rem;color:#666;margin-top:.1rem;line-height:1.4}
 
 /* Steuerung */
-.ctrl-grid{display:flex;flex-direction:column;gap:.5rem}
 .ctrl-row{display:flex;gap:.5rem}
 #resetConfirm{display:none;align-items:center;gap:.6rem;background:#1e0a0a;border:1px solid #6a0000;border-radius:7px;padding:.55rem .8rem;font-size:.83rem;color:#ff9090;flex-wrap:wrap}
 #resetConfirm.show{display:flex}
@@ -230,7 +222,6 @@ input[type=time]:focus{border-color:#c41010}
 .mini-stepper button{background:#252525;border:1px solid #3a3a3a;border-radius:4px;color:#ccc;width:28px;height:28px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
 .mini-stepper button:hover{background:#333}
 .mini-stepper .cnt{font-size:1rem;width:28px;text-align:center;color:#fff}
-.import-export-row{display:flex;gap:.5rem;margin-top:.4rem;margin-bottom:.2rem}
 .modal-actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.3rem}
 .adj-info{display:flex;justify-content:space-between;align-items:center;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:7px;padding:.7rem 1rem;margin-bottom:.75rem}
 .adj-info-label{font-size:.75rem;color:#777;text-transform:uppercase;letter-spacing:.1em}
@@ -251,7 +242,6 @@ input[type=time]:focus{border-color:#c41010}
 .adj-op-btn:disabled{opacity:.4;cursor:not-allowed}
 .adj-hint{font-size:.72rem;color:#777;line-height:1.5}
 
-#exportMsg{font-size:.78rem;color:#5a5;margin-top:.5rem;height:1em;transition:opacity .5s}
 #importErr{font-size:.78rem;margin-top:.4rem;min-height:1em}
 
 /* Wochenübersicht */
