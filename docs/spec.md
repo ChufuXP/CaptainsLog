@@ -1,6 +1,6 @@
 # Captain's Log – Anforderungen
 
-_Stand: Version 1.2.1 (09.12.2026). Maßgeblich ist der umgesetzte Code; dieses
+_Stand: Version 1.3.0 (09.12.2026). Maßgeblich ist der umgesetzte Code; dieses
 Dokument beschreibt ihn. Abweichungen zwischen Code und Dokument sind als
 Fehler im Dokument zu behandeln, sofern nicht in `stand.md` anders vermerkt._
 

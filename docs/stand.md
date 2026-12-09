@@ -1,6 +1,6 @@
 # Captain's Log – Stand
 
-_Stand: 09.12.2026 · Version 1.2.1_
+_Stand: 09.12.2026 · Version 1.3.0_
 
 ## Aktueller Zustand
 
@@ -22,6 +22,7 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 | 09.12.2026 | Version 1.1.4: Befund 13 behoben. |
 | 09.12.2026 | Version 1.2.0: Pomodoro-Einstellungen werden gespeichert (Punkt 5). |
 | 09.12.2026 | Version 1.2.1: Aufräumen: Punkte 6–9 und 11; Release-Vorgehen und Online-Betrieb festgelegt. Erstes Release nach dem Umzug (Test durch Maik bestanden). |
+| 09.12.2026 | Version 1.3.0: Wochenübersicht mit Blättern, Tab „Zusammenfassung" mit CSV-Export, CO-Nummer je Projekt (Test durch Maik bestanden). |
 
 ## Entscheidungen
 
@@ -90,6 +91,9 @@ Derzeit keine offenen Punkte.
 | 09.12.2026 | 11 – Version an mehreren Stellen (1.2.1) | About-Box liest `APP_VERSION`/`APP_DATE`; die Version steht nicht mehr im HTML. Speicherschlüssel-Text der About-Box um Pomodoro ergänzt. |
 | 09.12.2026 | 10 – Git-Tags (1.2.1) | Entschieden: keine Tags. Releases markiert der Branch `release`, Nachweis in der Tabelle „Releases". |
 | 09.12.2026 | Online-Betrieb (1.2.1) | Dokumentation: Online-Betrieb über GitHub Pages aus dem Branch `release`; README nennt Pomodoro-Einstellungen im Konfigurationsschlüssel. |
+| 09.12.2026 | Wochenübersicht mit Blättern (1.3.0) | Eine KW je Ansicht; „‹ vorherige" / „nächste ›" (nur KW mit Einträgen) und „Heute" (`spec.md` 3.4). Rahmenbreite 900 px. |
+| 09.12.2026 | Tab „Zusammenfassung" (1.3.0) | KW-Auswahl, gerundet (h) / minutengenau (hh:mm), „Ungebucht" zuschaltbar, CSV-Export für Excel mit beiden Varianten (`spec.md` 3.4a, Modul `ze-summary.js`). |
+| 09.12.2026 | CO-Nummer je Projekt (1.3.0) | Eingabe in den Einstellungen, Anzeige auf den Projekt-Buttons, Spalte 2 in Zusammenfassung und CSV; im Logbuch-Export enthalten, Import überschreibt (`spec.md` 3.5, 5.1, 5.3, 6). |
 
 ## Releases
 
@@ -106,17 +110,7 @@ bestätigt). Keine weiteren Schritte festgelegt.
 
 ## Unveröffentlicht
 
-Neue Funktionen (Release nach Test als 1.3.0):
-
-- **Wochenübersicht zeigt eine KW** statt aller nebeneinander; Blättern mit
-  „‹ vorherige" / „nächste ›" (nur KW mit Einträgen) und „Heute"
-  (`spec.md` 3.4). Rahmenbreite auf 900 px begrenzt.
-- **Wochenzusammenfassung** als eigener Tab „📋 Zusammenfassung" mit
-  KW-Auswahl, Umschalter gerundet/minutengenau, „Ungebucht" zuschaltbar und
-  CSV-Export für Excel (`spec.md` 3.4a, neues Modul `ze-summary.js`).
-- **CO-Nummer je Projekt** (Einstellungen; Anzeige auf den Projekt-Buttons,
-  Spalte 2 in Zusammenfassung und CSV; im Logbuch-Export enthalten, Import
-  überschreibt) (`spec.md` 3.5, 5.1, 5.3, 6).
+Keine Änderungen seit 1.3.0.
 
 ## Pflege dieses Dokuments
 

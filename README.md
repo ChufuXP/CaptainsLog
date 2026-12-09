@@ -5,7 +5,7 @@ Pomodoro, Wochenübersicht. Läuft in Chrome lokal (`file://`) oder online
 über GitHub Pages – ohne eigenen Server, Build oder externe Abhängigkeiten.
 Oberfläche deutsch.
 
-**Version:** 1.2.1 (Release-Stand im Branch `release`) · **Zielplattform:** Chrome unter Windows 11
+**Version:** 1.3.0 (Release-Stand im Branch `release`) · **Zielplattform:** Chrome unter Windows 11
 
 ## Funktionen
 
