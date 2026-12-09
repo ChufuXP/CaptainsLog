@@ -46,14 +46,15 @@ function flushHistory(){
   try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); dirtyHistory = false; }catch(e){}
 }
 
-// Config: { projects: [...], sollSec: N, pomo: {focusMin, shortMin, longMin, maxCycles, sound, autoStart} }
+// Config: { projects: [...], co: [...] (parallel zu projects), sollSec: N, pomo: {focusMin, shortMin, longMin, maxCycles, sound, autoStart} }
 function loadConfig(){
   try{
     const raw = localStorage.getItem(CONFIG_KEY);
     if(!raw) return null;
     const p = JSON.parse(raw);
     if(p && Array.isArray(p.projects) && p.projects.length){
-      return { projects: p.projects, sollSec: Number(p.sollSec)||8*3600,
+      return { projects: p.projects, co: Array.isArray(p.co) ? p.co : [],
+               sollSec: Number(p.sollSec)||8*3600,
                pomo: (p.pomo && typeof p.pomo === 'object') ? p.pomo : null };
     }
   }catch(e){}
@@ -62,12 +63,35 @@ function loadConfig(){
 function saveConfig(){
   try{
     // Nur User-Projekte speichern (Index 1..count-1), Ungebucht-Slot 0 wird automatisch ergänzt
-    const data = { projects: labels.slice(1, count), sollSec,
+    const data = { projects: labels.slice(1, count),
+      co: labels.slice(1, count).map((_,i) => cos[i+1] || ''), sollSec,
       pomo: { focusMin:pomo.focusMin, shortMin:pomo.shortMin, longMin:pomo.longMin,
               maxCycles:pomo.maxCycles, sound:pomo.sound, autoStart:pomo.autoStart } };
     localStorage.setItem(CONFIG_KEY, JSON.stringify(data));
   }catch(e){}
 }
+// CO-Nummer: Freitext, getrimmt, höchstens 20 Zeichen; leer erlaubt
+const CO_MAXLEN = 20;
+function cleanCo(v){ return String(v ?? '').trim().slice(0, CO_MAXLEN); }
+// CO eines Projektnamens aus den Einstellungen; '' für Ungebucht und
+// Projekte, die nicht (mehr) in den Einstellungen stehen
+function coOf(name){ const i = labels.indexOf(name); return i > 0 ? (cos[i] || '') : ''; }
+
+// CO-Nummern aus einer Logbuch-Datei übernehmen ({ name: co }); überschreibt
+// vorhandene Werte (auch mit leer). Nur für Projekte in den Einstellungen.
+// Rückgabe: Anzahl geänderter CO-Nummern.
+function applyCoFromFile(data){
+  if(!data || !data.co || typeof data.co !== 'object' || Array.isArray(data.co)) return 0;
+  let changed = 0;
+  for(const [name, co] of Object.entries(data.co)){
+    const i = labels.indexOf(name);
+    if(i <= 0) continue;
+    const v = cleanCo(co);
+    if((cos[i] || '') !== v){ cos[i] = v; changed++; }
+  }
+  return changed;
+}
+
 function todayKey(){
   const d = new Date();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');

@@ -12,6 +12,7 @@ loadHistory();
       // cfg.projects sind die USER-Projekte (ohne Ungebucht)
       const userProjects = cfg.projects;  // keine Obergrenze
       labels = [UNBOOKED_LABEL, ...userProjects.map((p,i)=>(String(p).trim()||`Projekt ${i+1}`).slice(0,28))];
+      cos = ['', ...userProjects.map((_,i) => cleanCo(cfg.co[i]))];
       count = labels.length;
       acc = Array(count).fill(0);
       accTotal = 0;
@@ -156,7 +157,10 @@ function showView(name){
   document.getElementById('tab'+name).classList.add('active');
   if(name === 'Woche'){
     updateHistoryForToday(); flushHistory(); renderWeekSummary(null);
-    weekViewKey = null; sumWeeksSig = ''; renderWeekView();
+    weekViewKey = null; renderWeekView();
+  }
+  if(name === 'Zusammenfassung'){
+    updateHistoryForToday(); flushHistory(); sumWeeksSig = ''; renderSummary();
   }
   if(name === 'Arbeitszeit'){ renderAzResults(); }
   if(name === 'Einstellungen'){ openEinstellungen(); }
@@ -194,6 +198,8 @@ function applyWeekFileAsStartup(data){
   }
   const userProjects = [...projSet].sort((a,b)=>a.localeCompare(b,'de',{sensitivity:'base'}));
   labels = [UNBOOKED_LABEL, ...userProjects.map((p,i)=>(String(p).trim()||`Projekt ${i+1}`).slice(0,28))];
+  cos = labels.map(() => '');
+  applyCoFromFile(data);
   count = labels.length;
   acc = Array(count).fill(0); accTotal = 0;
   active = 0;
@@ -265,6 +271,9 @@ setInterval(()=>{
   }
   if(tickCounter % 16 === 0 && document.getElementById('viewWoche').classList.contains('active')){
     try{ updateHistoryForToday(); renderWeekView(); }catch(e){ console.error('Wochenview Fehler:', e); }
+  }
+  if(tickCounter % 16 === 0 && document.getElementById('viewZusammenfassung').classList.contains('active')){
+    try{ updateHistoryForToday(); renderSummarySync(); }catch(e){ console.error('Zusammenfassung Fehler:', e); }
   }
 },250);
 renderPauseList();

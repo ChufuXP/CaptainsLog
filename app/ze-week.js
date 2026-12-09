@@ -43,10 +43,13 @@ function applyWeekImport(data){
   const todayInFile = !!(data.days && data.days[today]);
   const addedProjects = todayInFile ? loadTodayAsActiveState() : null;
   const todayLoaded = !!addedProjects;
+  // CO-Nummern erst danach: auch neu angelegte Projekte erhalten ihre CO
+  const coChanged = applyCoFromFile(data);
+  if(coChanged || (addedProjects && addedProjects.length)){ saveConfig(); buildButtons(); }
   return {
     kw: data.kw, year: data.year, range: importDateRange(data),
     fresh: result.fresh, identical: result.identical, changed: result.changed,
-    todayInFile, todayLoaded, addedProjects: addedProjects || []
+    todayInFile, todayLoaded, addedProjects: addedProjects || [], coChanged
   };
 }
 
@@ -116,6 +119,7 @@ function renderWeekSummary(res){
         parts.push(`neue Projekte: ${res.addedProjects.map(escapeHtml).join(', ')}`);
       }
     }
+    if(res.coChanged) parts.push(`<span class="num">${res.coChanged}</span> CO-Nummer${res.coChanged===1?'':'n'} übernommen`);
     parts.push(`Historie: <span class="num">${Object.keys(history).length}</span> Tag${Object.keys(history).length===1?'':'e'}`);
     document.getElementById('weekSummary').innerHTML = parts.join(' · ');
     document.getElementById('weekErrList').innerHTML = '';
@@ -235,7 +239,6 @@ function renderWeekView(){
 
   if(g.allDates.length === 0){
     wrap.innerHTML = nav + '<div class="week-placeholder">Noch keine Daten vorhanden. Buche Zeiten in der Erfassung oder importiere ein Logbuch (.json).</div>';
-    renderSummarySync();
     return;
   }
 
@@ -286,7 +289,6 @@ function renderWeekView(){
   }
   html += `<td class="kw-sum grand">${fmtSumCell(totActual, totRounded)}</td></tr></tbody></table>`;
   wrap.innerHTML = nav + html;
-  renderSummarySync();
 }
 
 document.getElementById('weekFileInp').addEventListener('change', async (e)=>{

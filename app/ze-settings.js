@@ -2,11 +2,13 @@
 // EINSTELLUNGEN (im Tab, kein Modal mehr)
 // ═══════════════════════════════════════════════════════════
 let tempAccSnapshot = null;
+let tempCos = [];   // CO-Entwurf, parallel zu tempLabels
 
 function openEinstellungen(){
   // settCount und tempLabels referenzieren NUR User-Projekte (ohne Ungebucht an Index 0)
   settCount = count - 1;
   tempLabels = labels.slice(1, count);
+  tempCos = labels.slice(1, count).map((_,i) => cos[i+1] || '');
   tempAccSnapshot = null;
   document.getElementById('importErr').textContent='';
   renderSettingsUI();
@@ -16,12 +18,14 @@ function renderSettingsUI(){
   document.getElementById('settCountVal').textContent=settCount;
   document.getElementById('settingsInputs').innerHTML=
     Array.from({length:settCount},(_,i)=>{
-      const v=(tempLabels[i]||`Projekt ${i+1}`).replace(/"/g,'&quot;');
+      const v=escapeHtml(tempLabels[i]||`Projekt ${i+1}`);
+      const c=escapeHtml(tempCos[i]||'');
       const upDisabled   = i === 0          ? 'disabled' : '';
       const downDisabled = i === settCount-1 ? 'disabled' : '';
       return `<div class="setting-row">
         <label>Button ${i+1}</label>
         <input type="text" id="si${i}" value="${v}" maxlength="28" placeholder="Projekt ${i+1}">
+        <input type="text" class="co-inp" id="sc${i}" value="${c}" maxlength="${CO_MAXLEN}" placeholder="CO" title="CO-Nummer (optional)">
         <button class="order-btn" onclick="moveProject(${i}, -1)" ${upDisabled} title="Nach oben">↑</button>
         <button class="order-btn" onclick="moveProject(${i},  1)" ${downDisabled} title="Nach unten">↓</button>
       </div>`;
@@ -32,13 +36,26 @@ function moveProject(i, dir){
   const j = i + dir;
   if(j < 0 || j >= settCount) return;
   const tmp = tempLabels[i]; tempLabels[i] = tempLabels[j]; tempLabels[j] = tmp;
+  const tc = tempCos[i]; tempCos[i] = tempCos[j]; tempCos[j] = tc;
   // tempAccSnapshot referenziert die User-Slots aus acc[1..count-1]
   if(!tempAccSnapshot) tempAccSnapshot = acc.slice(1, count);
   const a = tempAccSnapshot[i]; tempAccSnapshot[i] = tempAccSnapshot[j]; tempAccSnapshot[j] = a;
   renderSettingsUI();
 }
-function readTempInputs(){ for(let i=0;i<settCount;i++){const v=document.getElementById('si'+i)?.value;if(v!==undefined)tempLabels[i]=v;} }
-function changeSettCount(d){ readTempInputs(); settCount=Math.max(1,settCount+d); renderSettingsUI(); }
+function readTempInputs(){
+  for(let i=0;i<settCount;i++){
+    const v=document.getElementById('si'+i)?.value; if(v!==undefined) tempLabels[i]=v;
+    const c=document.getElementById('sc'+i)?.value; if(c!==undefined) tempCos[i]=c;
+  }
+}
+// Verkleinern löscht das letzte Projekt samt CO (auch bei erneutem Vergrößern)
+function changeSettCount(d){
+  readTempInputs();
+  settCount=Math.max(1,settCount+d);
+  tempLabels.length = Math.min(tempLabels.length, settCount);
+  tempCos.length    = Math.min(tempCos.length, settCount);
+  renderSettingsUI();
+}
 
 function saveSettings(){
   readTempInputs(); commitActive();
@@ -58,6 +75,7 @@ function saveSettings(){
   // accTotal neu berechnen
   accTotal = newAcc.reduce((s,v)=>s+v, 0);
   labels = newLabels;
+  cos = ['', ...Array.from({length:settCount},(_,i)=>cleanCo(tempCos[i]))];
   acc = newAcc;
   count = labels.length;
   if(active >= count) active = 0;

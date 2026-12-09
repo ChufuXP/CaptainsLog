@@ -28,6 +28,7 @@
   <button class="tab-btn active" id="tabErfassung"   onclick="showView('Erfassung')">Erfassung</button>
   <button class="tab-btn"        id="tabArbeitszeit" onclick="showView('Arbeitszeit')">📅 Arbeitszeit</button>
   <button class="tab-btn"        id="tabWoche"       onclick="showView('Woche')">📊 Wochenübersicht</button>
+  <button class="tab-btn"        id="tabZusammenfassung" onclick="showView('Zusammenfassung')">📋 Zusammenfassung</button>
   <button class="tab-btn"        id="tabEinstellungen" onclick="showView('Einstellungen')">⚙ Einstellungen</button>
 </div>
 
@@ -168,7 +169,7 @@
 </div>
 
 <!-- ═══════════ VIEW: WOCHENÜBERSICHT ═══════════ -->
-<div class="view" id="viewWoche">
+<div class="view tbl-view" id="viewWoche">
   <div class="week-toolbar">
     <div class="week-toolbar-row">
       <button class="ctrl-btn full" onclick="document.getElementById('weekFileInp').click()">📂 Logbuch importieren</button>
@@ -187,7 +188,11 @@
   <div class="week-table-wrap" id="weekTableWrap">
     <div class="week-placeholder">Noch keine Daten vorhanden. Buche Zeiten in der Erfassung oder lade einen Logbucheintrag.</div>
   </div>
-  <div class="week-table-wrap summary-wrap" id="summaryWrap"></div>
+</div>
+
+<!-- ═══════════ VIEW: ZUSAMMENFASSUNG ═══════════ -->
+<div class="view tbl-view" id="viewZusammenfassung">
+  <div class="week-table-wrap" id="summaryWrap"></div>
 </div>
 
 <!-- ═══════════ VIEW: EINSTELLUNGEN ═══════════ -->

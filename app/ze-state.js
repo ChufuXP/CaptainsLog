@@ -6,6 +6,7 @@ const UNBOOKED_LABEL = 'Ungebucht';
 let count    = 4;
 let active   = 0;            // 0 = Ungebucht initial
 let labels   = [UNBOOKED_LABEL, 'Projekt 1', 'Projekt 2', 'Projekt 3'];
+let cos      = ['', '', '', ''];   // CO-Nummer je Slot (parallel zu labels; Ungebucht immer '')
 let acc      = [0,0,0,0];
 let accTotal = 0;
 let startTs  = Date.now();

@@ -36,6 +36,7 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
   - Projekte = alle in der Datei vorkommenden Projektnamen außer „Ungebucht",
     alphabetisch (deutsch, ohne Groß-/Kleinschreibung), ohne Obergrenze.
   - Sollzeit aus der Datei (`sollSec`), sonst 8 h.
+  - CO-Nummern aus der Datei (`co`), soweit vorhanden.
   - Alle Tage der Datei werden in die Historie übernommen.
   - Bei Fehler: Meldung, danach Start mit Standard.
 - **„Mit Standard starten"**: Projekte „Projekt 1–3", Sollzeit 8 h.
@@ -50,7 +51,8 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 **Projekt-Buttons** (Reihenfolge fest)
 1. „Ungebucht" (Index 0, fest, grau)
 2. „☕ Pause" (Pseudo-Button, grün, kein eigener Zähler-Slot)
-3. Eigene Projekte (mindestens 1, ohne Obergrenze, dunkelrot; alle Buttons
+3. Eigene Projekte (mindestens 1, ohne Obergrenze, dunkelrot; CO-Nummer
+   klein hinter dem Namen, falls gesetzt; alle Buttons
    untereinander, bei vielen Projekten wird die Seite länger)
 
 - Es läuft immer genau ein Zähler (aktiver Button hervorgehoben) – außer während
@@ -136,14 +138,16 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 - **„💾 Logbuch exportieren"**: Vollexport der gesamten Historie
   (`captains_log_export_JJJJ-MM-TT.json`).
 
-### 3.4a Wochenzusammenfassung (unter der Wochenansicht)
+### 3.4a Tab „📋 Zusammenfassung" (Wochenzusammenfassung)
+
+Eigener Tab zwischen „Wochenübersicht" und „Einstellungen".
 
 - **Auswahl:** je KW der Historie (einschließlich der laufenden) eine
   Checkbox; anfangs keine gewählt. Auswahl, Modus und „Ungebucht" gelten
   bis zum Neuladen.
 - **Umschalter:** „gerundet (h)" (Vorgabe) / „minutengenau (hh:mm)".
 - **Checkbox „Ungebucht einbeziehen"** (Vorgabe aus).
-- **Tabelle:** Spalten „Projekt", je gewählter KW „KWnn" (chronologisch;
+- **Tabelle:** Spalten „Projekt", „CO", je gewählter KW „KWnn" (chronologisch;
   umfasst die Auswahl mehrere ISO-Jahre: „KWnn/JJJJ"), „Summe"; Fußzeile
   „Summe".
   - Zeilen: Projekte mit Zeit in mindestens einer gewählten KW. Reihenfolge
@@ -152,13 +156,19 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
   - Gerundet: Stunden als ganze Zahl; je Tag und Projekt gerundet und
     aufsummiert (wie „Σ KW" der Wochenansicht).
   - Minutengenau: `hh:mm`; je KW und Projekt auf volle Minuten abgerundet.
-  - „Summe" (Spalte und Zeile) = Summe der angezeigten Werte.
+  - „CO": CO-Nummer des Projekts aus den Einstellungen; leer für
+    „Ungebucht", für Projekte ohne CO und für Projekte, die nicht mehr in
+    den Einstellungen stehen (z. B. alter Name nach Umbenennen).
+  - „Summe" (Spalte und Zeile) = Summe der angezeigten Werte; CO der
+    Summenzeile leer.
+  - Aktualisierung alle 4 s, solange der Tab sichtbar ist; Auswahl,
+    Umschalter und Checkbox bleiben dabei erhalten.
 - **„📄 CSV exportieren"** (gesperrt ohne Auswahl): für Excel mit deutscher
   Ländereinstellung – Trennzeichen Semikolon, UTF-8 mit BOM, Zeilenende CRLF;
   Felder mit `;` oder `"` in Anführungszeichen. Inhalt: zwei Blöcke
   untereinander, getrennt durch eine Leerzeile – „Gerundet (h)" (ganze
   Stunden) und „Minutengenau (min)" (ganze Minuten, z. B. 85:30 → 5130);
-  je Block Kopfzeile, Projektzeilen, Summenzeile. Unabhängig vom Umschalter;
+  je Block Kopfzeile (`Projekt;CO;KW…;Summe`), Projektzeilen, Summenzeile. Unabhängig vom Umschalter;
   „Ungebucht" gemäß Checkbox.
 - **Dateiname:** `KW41-KW44_2026.csv`; eine KW: `KW41_2026.csv`; über einen
   Jahreswechsel: `KW52_2026-KW02_2027.csv`.
@@ -166,8 +176,13 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 ### 3.5 Tab „Einstellungen"
 
 - Anzahl eigener Projekte: mindestens 1, ohne Obergrenze; Namen bis 28 Zeichen, leer → „Projekt n".
+- **CO-Nummer** je Projekt (internes Projektkennzeichen): Eingabefeld neben
+  dem Namen, Freitext bis 20 Zeichen (Leerzeichen am Rand werden entfernt),
+  leer erlaubt. Die CO gehört zur Projektzeile: sie wandert beim Umbenennen
+  und Umsortieren mit und wird mit dem Projekt angelegt bzw. gelöscht
+  (Verringern der Anzahl entfernt die letzte Zeile samt Name und CO).
 - Reihenfolge per ↑/↓; die heute bereits gebuchte Zeit wandert mit.
-- „💾 Projekteinstellungen speichern" übernimmt Namen, Anzahl, Reihenfolge.
+- „💾 Projekteinstellungen speichern" übernimmt Namen, CO, Anzahl, Reihenfolge.
   Umbenennen wirkt nur auf den heutigen Tag; frühere Tage behalten den alten
   Namen (erscheint in der Wochenübersicht als eigene Zeile).
 - **Historie aufräumen:** Liste aller KW (Tage, Stunden), laufende KW gesperrt;
@@ -250,12 +265,14 @@ Ist ein Feierabend eingetragen, wird dieser statt der Prognose angezeigt.
 ```json
 {
   "projects": ["Projekt A", "Projekt B"],
+  "co": ["CO-4711", ""],
   "sollSec": 28800,
   "pomo": { "focusMin": 25, "shortMin": 5, "longMin": 15, "maxCycles": 4,
             "sound": true, "autoStart": false }
 }
 ```
-`projects` enthält nur die eigenen Projekte (ohne „Ungebucht"). `pomo` ist
+`projects` enthält nur die eigenen Projekte (ohne „Ungebucht"). `co` ist
+parallel zu `projects` (optional; fehlt es, sind alle CO leer). `pomo` ist
 optional (ältere Konfigurationen ohne `pomo` → Standardwerte); Werte außerhalb
 der Einstellbereiche werden begrenzt, ungültige ignoriert. `pomo` ist nicht
 Teil des Logbuch-Exports.
@@ -285,9 +302,13 @@ Teil des Logbuch-Exports.
   "type": "captains_log_full",
   "exportedAt": "2026-12-07T15:00:00.000Z",
   "sollSec": 28800,
+  "co": { "Projekt A": "CO-4711", "Projekt B": "" },
   "days": { "JJJJ-MM-TT": { "…": "Tageseintrag wie 5.2" } }
 }
 ```
+
+`co` enthält die CO-Nummern aller Projekte aus den Einstellungen (auch
+leere), Schlüssel ist der Projektname. Optional.
 
 Ältere Wochendateien (`log_KWxx_jjjj.json`, mit `kw`, `year`, optional
 `sollSec`) sind kompatibel: gültig ist jede Datei mit `version: 1` und einem
@@ -306,6 +327,12 @@ Objekt `days`.
    (Zähler, Arbeitsbeginn, Feierabend, Pausen inkl. laufender Pause).
    Projektnamen, die nicht in der Konfiguration stehen, werden als neue
    Projekte angehängt; die Meldung nennt sie.
+5a. Enthält die Datei `co`, überschreiben deren Werte die CO-Nummern der
+   gleichnamigen Projekte in den Einstellungen – auch mit leeren Werten
+   (nach Schritt 5, also auch für dort neu angelegte Projekte). Namen, die
+   nicht in den Einstellungen stehen, werden ignoriert. Die Meldung nennt die
+   Anzahl geänderter CO-Nummern. Eine reine CO-Änderung löst keine
+   Rückfrage aus.
 6. Meldung: Wochendatei „KW xx / jjjj geladen", Vollexport „Logbuch
    TT.MM.JJJJ – TT.MM.JJJJ geladen"; danach „x neu · y unverändert ·
    z überschrieben", Anzahl Tage der Historie. Die Meldung bleibt stehen, bis

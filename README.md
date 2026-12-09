@@ -20,10 +20,11 @@ Oberfläche deutsch.
   „‹ vorherige“ / „nächste ›“ / „Heute“; Tabelle Projekte × Tage,
   auf volle Stunden gerundete und tatsächliche Zeiten, laufende KW immer Mo–Fr,
   rückwirkendes Bearbeiten einzelner Tage, Logbuch-Import/-Export (JSON)
-- **Wochenzusammenfassung:** Kalenderwochen per Checkbox wählen, Tabelle
-  Projekt × KW mit Summen, gerundet (h) oder minutengenau (hh:mm),
-  CSV-Export für Excel (`KW41-KW44_2026.csv`)
-- **Einstellungen:** Projekte benennen, sortieren, Anzahl festlegen;
+- **Zusammenfassung** (eigener Tab): Kalenderwochen per Checkbox wählen,
+  Tabelle Projekt × CO × KW mit Summen, gerundet (h) oder minutengenau
+  (hh:mm), CSV-Export für Excel (`KW41-KW44_2026.csv`)
+- **Einstellungen:** Projekte benennen, CO-Nummer vergeben, sortieren,
+  Anzahl festlegen;
   Historie wochenweise löschen; Komplett-Reset
 
 ## Start
@@ -48,7 +49,7 @@ Daten auseinander.
 ## Daten und Sicherung
 
 - Speicherung ausschließlich im `localStorage` des Browsers:
-  - `captains_log_config_v1` – Projektnamen, Sollzeit, Pomodoro-Einstellungen
+  - `captains_log_config_v1` – Projektnamen, CO-Nummern, Sollzeit, Pomodoro-Einstellungen
   - `captains_log_history_v1` – Tageshistorie
   - `captains_log_migrated_v1` – Merker der einmaligen Schlüssel-Migration
 - Sicherung: Wochenübersicht → „💾 Logbuch exportieren"

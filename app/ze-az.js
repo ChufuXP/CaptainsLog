@@ -21,7 +21,8 @@ function appendProjBtn(container, i, isUnbooked, isUserProj){
   if(isUnbooked) extraCls = ' fixed-slot unbooked';
   btn.className='proj-btn'+(i===active && !pauseActive ? ' active':'')+extraCls;
   btn.id='pb'+i;
-  btn.innerHTML=`<span class="btn-label">${escapeHtml(labels[i])}</span><span class="btn-timer" id="bt${i}">${fmt(projectMs(i))}</span>`;
+  const co = cos[i] ? `<span class="btn-co">${escapeHtml(cos[i])}</span>` : '';
+  btn.innerHTML=`<span class="btn-label">${escapeHtml(labels[i])}${co}</span><span class="btn-timer" id="bt${i}">${fmt(projectMs(i))}</span>`;
   btn.onclick=()=>setActiveUser(i);
   row.appendChild(btn);
   const eb = document.createElement('button'); eb.className='edit-btn'; eb.title='Zeitanpassung'; eb.textContent='✎';
@@ -494,11 +495,15 @@ function buildFullExport(){
       pausen: Array.isArray(data.pausen) ? data.pausen : []
     };
   }
+  // CO-Nummern der Projekte aus den Einstellungen: { name: co }
+  const co = {};
+  for(let i=1; i<count; i++) co[labels[i]] = cos[i] || '';
   return {
     version: 1,
     type: 'captains_log_full',
     exportedAt: new Date().toISOString(),
     sollSec,
+    co,
     days
   };
 }
@@ -606,6 +611,7 @@ function loadTodayAsActiveState(){
   for(const name of Object.keys(h.projects||{})){
     if(!name || labels.indexOf(name) !== -1) continue;
     labels.push(name);
+    cos[labels.length-1] = '';
     added.push(name);
   }
   if(added.length){

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════
-// WOCHENZUSAMMENFASSUNG (unter der Wochenübersicht)
+// WOCHENZUSAMMENFASSUNG (eigener Tab)
 // ═══════════════════════════════════════════════════════════
 // Auswahl gilt bis zum Neuladen.
 const sumState = {
@@ -56,7 +56,7 @@ function buildSummary(){
     const m = secs.get(name);
     const h   = cols.map(c => m.get(c.key)?.rounded || 0);
     const min = cols.map(c => Math.floor((m.get(c.key)?.actual || 0) / 60));
-    return { name, h, min, hSum: h.reduce((a,b)=>a+b,0), minSum: min.reduce((a,b)=>a+b,0) };
+    return { name, co: coOf(name), h, min, hSum: h.reduce((a,b)=>a+b,0), minSum: min.reduce((a,b)=>a+b,0) };
   });
   const colSum = key => cols.map((_,i) => rows.reduce((a,r)=>a+r[key][i],0));
   const foot = { h: colSum('h'), min: colSum('min') };
@@ -70,7 +70,7 @@ function fmtMinHHMM(min){ return String(Math.floor(min/60)).padStart(2,'0') + ':
 // Kennung der vorhandenen KW, um die Auswahlliste nur bei Änderung neu aufzubauen
 let sumWeeksSig = '';
 
-// Aufruf aus renderWeekView(): Auswahlliste neu, wenn sich die KW geändert
+// Aufruf aus dem Takt (Tab sichtbar): Auswahlliste neu, wenn sich die KW geändert
 // haben (Import, Löschen, Tageswechsel), sonst nur die Tabelle.
 function renderSummarySync(){
   const sig = buildWeekGroups().map(g => g.key).join(',');
@@ -120,18 +120,18 @@ function renderSummaryTable(){
   if(btn) btn.disabled = false;
   const exact = sumState.mode === 'exact';
   const val = (h, min) => exact ? fmtMinHHMM(min) : String(h);
-  let html = '<table class="sum-table"><thead><tr><th class="project-head">Projekt</th>';
+  let html = '<table class="sum-table"><thead><tr><th class="project-head">Projekt</th><th class="co-head">CO</th>';
   for(const col of s.cols) html += `<th>${col.label}</th>`;
   html += '<th class="kw-sum-head">Summe</th></tr></thead><tbody>';
   if(!s.rows.length){
-    html += `<tr><td class="project-name" colspan="${s.cols.length+2}"><span class="zero">Keine gebuchten Zeiten in den gewählten Wochen.</span></td></tr>`;
+    html += `<tr><td class="project-name" colspan="${s.cols.length+3}"><span class="zero">Keine gebuchten Zeiten in den gewählten Wochen.</span></td></tr>`;
   }
   for(const r of s.rows){
-    html += `<tr><td class="project-name">${escapeHtml(r.name)}</td>`;
+    html += `<tr><td class="project-name">${escapeHtml(r.name)}</td><td class="co">${escapeHtml(r.co)}</td>`;
     s.cols.forEach((_,i) => { html += `<td>${val(r.h[i], r.min[i])}</td>`; });
     html += `<td class="kw-sum">${val(r.hSum, r.minSum)}</td></tr>`;
   }
-  html += '<tr class="foot-row"><td class="project-name">Summe</td>';
+  html += '<tr class="foot-row"><td class="project-name">Summe</td><td class="co"></td>';
   s.cols.forEach((_,i) => { html += `<td>${val(s.foot.h[i], s.foot.min[i])}</td>`; });
   html += `<td class="kw-sum grand">${val(s.foot.hSum, s.foot.minSum)}</td></tr></tbody></table>`;
   c.innerHTML = html;
@@ -155,9 +155,9 @@ function buildSummaryCsv(s){
   const lines = [];
   const block = (title, key, sumKey) => {
     lines.push(csvField(title));
-    lines.push(['Projekt', ...s.cols.map(c => c.label), 'Summe'].map(csvField).join(';'));
-    for(const r of s.rows) lines.push([r.name, ...r[key], r[sumKey]].map(csvField).join(';'));
-    lines.push(['Summe', ...s.foot[key], s.foot[sumKey]].map(csvField).join(';'));
+    lines.push(['Projekt', 'CO', ...s.cols.map(c => c.label), 'Summe'].map(csvField).join(';'));
+    for(const r of s.rows) lines.push([r.name, r.co, ...r[key], r[sumKey]].map(csvField).join(';'));
+    lines.push(['Summe', '', ...s.foot[key], s.foot[sumKey]].map(csvField).join(';'));
   };
   block('Gerundet (h)', 'h', 'hSum');
   lines.push('');

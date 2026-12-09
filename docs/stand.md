@@ -111,9 +111,12 @@ Neue Funktionen (Release nach Test als 1.3.0):
 - **Wochenübersicht zeigt eine KW** statt aller nebeneinander; Blättern mit
   „‹ vorherige" / „nächste ›" (nur KW mit Einträgen) und „Heute"
   (`spec.md` 3.4). Rahmenbreite auf 900 px begrenzt.
-- **Wochenzusammenfassung** mit KW-Auswahl, Umschalter gerundet/minutengenau,
-  „Ungebucht" zuschaltbar und CSV-Export für Excel (`spec.md` 3.4a, neues
-  Modul `ze-summary.js`).
+- **Wochenzusammenfassung** als eigener Tab „📋 Zusammenfassung" mit
+  KW-Auswahl, Umschalter gerundet/minutengenau, „Ungebucht" zuschaltbar und
+  CSV-Export für Excel (`spec.md` 3.4a, neues Modul `ze-summary.js`).
+- **CO-Nummer je Projekt** (Einstellungen; Anzeige auf den Projekt-Buttons,
+  Spalte 2 in Zusammenfassung und CSV; im Logbuch-Export enthalten, Import
+  überschreibt) (`spec.md` 3.5, 5.1, 5.3, 6).
 
 ## Pflege dieses Dokuments
 
