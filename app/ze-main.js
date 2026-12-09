@@ -46,8 +46,87 @@ loadHistory();
   }
 })();
 
-document.getElementById('dateDisplay').textContent =
-  new Date().toLocaleDateString('de-DE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+function renderDateDisplay(){
+  document.getElementById('dateDisplay').textContent =
+    new Date().toLocaleDateString('de-DE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+renderDateDisplay();
+
+// ═══════════════════════════════════════════════════════════
+// TAGESWECHSEL
+// ═══════════════════════════════════════════════════════════
+// Datum, zu dem der aktive Stand gehört.
+let currentDayKey = todayKey();
+
+// Prüft, ob das Datum gewechselt hat. Wenn ja: Vortag abschließen und den
+// neuen Tag leer beginnen. Aufruf im Takt und vor jeder Bedienung, weil der
+// Takt bei schlafendem Rechner ruht und ein Klick sonst zuerst käme.
+function checkDayRollover(){
+  const newKey = todayKey();
+  if(newKey === currentDayKey) return false;
+  const oldKey = currentDayKey;
+  currentDayKey = newKey;
+  closeDay(oldKey);
+  startNewDay();
+  return true;
+}
+
+// Schließt den Vortag um 23:59 ab (kleinste Einheit der Zeitfelder):
+// laufender Zähler bis 23:59, offene Pause endet 23:59, Feierabend 23:59
+// (nur mit Arbeitsbeginn). Ein bereits gesetzter Feierabend bleibt.
+function closeDay(dateKey){
+  const [y,m,d] = dateKey.split('-').map(Number);
+  const cutoffTs = new Date(y, m-1, d, 23, 59, 0).getTime();
+  const startInp = document.getElementById('azStart');
+  const endInp   = document.getElementById('azEnd');
+  if(!endInp.value){
+    if(!pauseActive){
+      const e = Math.max(0, cutoffTs - startTs);
+      acc[active] += e; accTotal += e;
+    }
+    for(const p of pausen){ if(p.von && !p.bis) p.bis = '23:59'; }
+    pauseActive = false;
+    if(startInp.value) endInp.value = '23:59';
+  }
+  startTs = Date.now();   // ab hier keine Zeit mehr für den Vortag
+  updateHistoryForToday(dateKey);
+  dirtyHistory = true;
+  flushHistory();
+}
+
+// Neuer Tag: alles leer, Ungebucht aktiv. Liegt für heute schon ein Eintrag
+// vor (z. B. vorab über „Tag bearbeiten" angelegt), wird er geladen.
+function startNewDay(){
+  acc = Array(count).fill(0); accTotal = 0;
+  active = 0;
+  pausen = [];
+  document.getElementById('azStart').value = '';
+  document.getElementById('azEnd').value   = '';
+  restoreTodayFromHistory();   // setzt startTs und pauseActive
+  renderDateDisplay();
+  // Buttons nicht neu aufbauen: Projekte ändern sich nicht, und ein Klick,
+  // der die Prüfung ausgelöst hat, muss seinen Button noch treffen
+  syncActiveButtonClass();
+  renderPauseList();
+  renderAzResults();
+  updateDayPhaseBtn();
+  updateDisplay();
+  updateHistoryForToday();
+  flushHistory();
+  if(document.getElementById('viewWoche').classList.contains('active')){
+    renderWeekSummary(null); renderWeekView();
+  }
+}
+
+// Vor jeder Bedienung prüfen (Capture-Phase: läuft vor den Handlern)
+for(const type of ['pointerdown','click','keydown','input','change']){
+  document.addEventListener(type, ()=>{
+    try{ checkDayRollover(); }catch(e){ console.error('Tageswechsel Fehler:', e); }
+  }, true);
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden){ try{ checkDayRollover(); }catch(e){ console.error('Tageswechsel Fehler:', e); } }
+});
 
 // ── Helpers (Duplikate unten entfernt) ────────────────────
 
@@ -155,6 +234,7 @@ document.addEventListener('keydown',e=>{
 // ═══════════════════════════════════════════════════════════
 let tickCounter = 0;
 setInterval(()=>{
+  try{ checkDayRollover(); }catch(e){ console.error('Tageswechsel Fehler:', e); }
   try{ freezeIfFeierabend(); }catch(e){ console.error('freezeIfFeierabend Fehler:', e); }
   try{ pomoTick(); }catch(e){ console.error('pomoTick Fehler:', e); }
   try{ updateDisplay(); }catch(e){ console.error('updateDisplay Fehler:', e); }

@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════
 // LOCALSTORAGE (Config + Historie)
 // ═══════════════════════════════════════════════════════════
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 const HISTORY_KEY = 'captains_log_history_v1';
 const CONFIG_KEY  = 'captains_log_config_v1';
 const MIGRATED_KEY = 'captains_log_migrated_v1';
@@ -68,8 +68,9 @@ function todayKey(){
   const d = new Date();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-function updateHistoryForToday(){
-  const k = todayKey();
+// dateKey optional: abweichendes Datum (Abschluss des Vortags beim Tageswechsel)
+function updateHistoryForToday(dateKey){
+  const k = dateKey || todayKey();
   const projects = {};
   for(let i=0;i<count;i++){
     const ms = projectMs(i);

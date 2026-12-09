@@ -1,6 +1,6 @@
 # Captain's Log – Stand
 
-_Stand: 09.12.2026 · Version 1.1.1_
+_Stand: 09.12.2026 · Version 1.1.2_
 
 ## Aktueller Zustand
 

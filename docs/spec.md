@@ -1,6 +1,6 @@
 # Captain's Log – Anforderungen
 
-_Stand: Version 1.1.1 (09.12.2026). Maßgeblich ist der umgesetzte Code; dieses
+_Stand: Version 1.1.2 (09.12.2026). Maßgeblich ist der umgesetzte Code; dieses
 Dokument beschreibt ihn. Abweichungen zwischen Code und Dokument sind als
 Fehler im Dokument zu behandeln, sofern nicht in `stand.md` anders vermerkt._
 
@@ -270,6 +270,22 @@ Der heutige Tag wird in die Historie geschrieben und gespeichert bei:
 Projektwechsel, Pausenänderung, Zeitkorrektur, Änderung von Arbeitsbeginn oder
 Feierabend, Speichern der Einstellungen, Wechsel in die Wochenübersicht,
 Export, Import sowie zusätzlich alle 60 s.
+
+## 7a. Tageswechsel
+
+Wechselt das Datum, während die App offen ist (auch nach Ruhezustand des
+Rechners), gilt:
+
+- **Vortag abschließen:** Ist kein Feierabend gesetzt, läuft der aktive
+  Zähler bis 23:59, eine offene Pause endet um 23:59 und – sofern ein
+  Arbeitsbeginn gesetzt ist – wird der Feierabend auf 23:59 gesetzt. 23:59
+  statt 24:00, weil die Zeitfelder nur Uhrzeiten bis 23:59 darstellen. Ein
+  bereits gesetzter Feierabend bleibt unverändert.
+- **Neuer Tag:** beginnt leer – keine Zähler, kein Arbeitsbeginn, keine
+  Pausen, „Ungebucht" aktiv. Liegt für den neuen Tag schon ein Eintrag in
+  der Historie vor, wird er geladen.
+- Geprüft wird im Takt und vor jeder Bedienung, damit ein Klick nach dem
+  Aufwachen nicht noch auf den Vortag gebucht wird.
 
 ## 8. Migration
 
