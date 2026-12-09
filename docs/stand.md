@@ -15,8 +15,9 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 | April–Mai 2026 | Umbenennung zu „Captain's Log" (Turns D–J): Startbildschirm, Config-Persistenz, neue Speicherschlüssel mit Migration, Import-Vergleichslogik mit Rückfrage, Kontrastanhebung, „Ungebucht" als fester Zähler, Pause-Pseudo-Button, Feierabend-Feld, Vollexport/-import, Historie aufräumen, Tag bearbeiten, Projekt-Sortierung. Version 0.9.1 (11.05.2026). |
 | Juni 2026 | Aufteilung in 11 Dateien (verhaltensneutral, 125/125 Funktionen erhalten). Ungebucht-Modell als abgeleiteter Restwert. Wochenübersicht der laufenden KW immer Mo–Fr mit 0-Einträgen und virtuellen Zukunftstagen. |
 | 07.12.2026 | Umzug in dieses Repository. Haupt-HTML umbenannt in `index.html`, Version 1.0.0. Dokumentation (`README.md`, `docs/`) aus Code und Entwicklungschats neu erstellt. |
-| 09.12.2026 | Version 1.1.1: Punkt 3 behoben. |
 | 09.12.2026 | Version 1.1.0: Punkte 1 und 2 behoben, Anzahl eigener Projekte ohne Obergrenze (Details unter „Erledigt"). |
+| 09.12.2026 | Version 1.1.1: Punkt 3 behoben. |
+| 09.12.2026 | Version 1.1.2: Punkt 4 (Tageswechsel) behoben. |
 
 ## Entscheidungen
 
@@ -45,10 +46,6 @@ Jeder Punkt ist eine eigene Aufgabe (Fehlerbehebung bzw. Anforderung klären,
 danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 „Erledigt".
 
-4. **Tageswechsel bei geöffneter App** (aus Codeanalyse, nicht getestet):
-   Zähler, Arbeitsbeginn und Pausen werden um Mitternacht nicht
-   zurückgesetzt; `updateHistoryForToday()` schreibt die Werte dann unter dem
-   neuen Datum.
 5. **Pomodoro-Einstellungen werden nicht gespeichert:** Config enthält nur
    Projekte und Sollzeit; nach Neuladen gelten die Standardwerte. Klären, ob
    gewollt.
@@ -79,6 +76,7 @@ danach Umsetzung). Die Nummern bleiben fest; erledigte Punkte stehen unter
 | 09.12.2026 | 2 – Ungebucht in „Tag bearbeiten" | `dayEditApplyOp` sperrt Slot 0 nur noch, wenn Ungebucht aus Arbeitsbeginn und Feierabend berechnet wird; sonst wirken +/− wie bei Projekten. |
 | 09.12.2026 | Neue Anforderung – Projektanzahl | Obergrenze von 9 eigenen Projekten entfernt (Einstellungen, Laden der Config, Start mit Logbuch-Datei). Darstellung unverändert einspaltig. |
 | 09.12.2026 | 3 – Import des heutigen Tages (1.1.1) | Unbekannte Projektnamen werden als neue Projekte angelegt statt den Import des heutigen Tages abzubrechen (bisher gingen die Datei-Werte für heute nach spätestens 60 s verloren). Feierabend und laufende Pause werden übernommen; Arbeitsbeginn, Feierabend und Pausen ersetzen den bisherigen Stand auch, wenn sie in der Datei leer sind. |
+| 09.12.2026 | 4 – Tageswechsel (1.1.2) | Im Test bestätigt: Der neue Tag erbte Zähler und Arbeitsbeginn (Gesamtzeit negativ), dem Vortag fehlten die letzten Minuten, die Datumszeile blieb stehen. Jetzt: Vortag um 23:59 abschließen, neuer Tag leer (`spec.md` 7a). Prüfung im Takt und vor jeder Bedienung, damit der erste Klick nach dem Ruhezustand schon zum neuen Tag zählt. |
 
 ## Nächste Schritte
 
