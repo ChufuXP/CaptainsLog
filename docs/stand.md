@@ -35,6 +35,11 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
   Zeiterfassungssystem der Firma): gleitend nach Bruttoanwesenheit, wird von
   der Arbeitszeit abgezogen (`spec.md` 4.1, 4.3). Vorher nur für die
   Feierabend-Prognose genutzt und gestuft (über 6 h 30 min, über 9 h 45 min).
+  Überbuchung durch eine nicht eingetragene Pause (oder rückwirkend
+  gesetzten Feierabend) wird nicht automatisch korrigiert: „Ungebucht" wird
+  negativ, Korrektur von Hand über ✎. Der Pause-Button zeigt stets die
+  angerechnete Pause, auch während einer laufenden eingetragenen Pause
+  (Entscheidungen 10.12.2026).
 - **Mobilbetrieb entfällt**; deshalb ist die Aufteilung in mehrere Dateien
   zulässig.
 - **Online-Betrieb** (09.12.2026): zusätzlich zu `file://` über GitHub Pages

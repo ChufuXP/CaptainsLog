@@ -234,7 +234,9 @@ Anwesenheit   = Brutto − Angerechnet
 Die angerechnete Pause gilt sofort im laufenden Tag (nicht erst mit
 Feierabend). Sie mindert Gesamtzeit und „Ungebucht"; Projektzähler werden
 nicht gekürzt. Läuft ein Projekt durch eine nicht eingetragene Pause, wird
-„Ungebucht" entsprechend negativ (Überbuchung).
+„Ungebucht" entsprechend negativ (Überbuchung); korrigiert wird bewusst
+von Hand über ✎ (Wochenübersicht, Zusammenfassung und CSV rechnen mit den
+Projektzeiten).
 
 Gespeicherte Tage mit Arbeitsbeginn **und** Feierabend werden beim Start der
 App und beim Import nach dieser Regel gerechnet: `totalSec` = Anwesenheit,
