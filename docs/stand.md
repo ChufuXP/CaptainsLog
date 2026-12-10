@@ -113,6 +113,7 @@ Derzeit keine offenen Punkte.
 | 1.0.0 | 07.12.2026 | `3613ea5` | Umzug in dieses Repository (nachträglich eingetragen) |
 | 1.2.1 | 09.12.2026 | `8f7611d` | Erstes Release nach dem Umzug; Test durch Maik in Chrome unter Windows 11 |
 | 1.3.0 | 09.12.2026 | `00fe777` | Wochenübersicht mit Blättern, Tab „Zusammenfassung", CO-Nummer; Test durch Maik |
+| 1.4.0 | 10.12.2026 | `84f3ad5` | Mindestpause von der Arbeitszeit abgezogen, Status-LED je Tag; Test durch Maik |
 
 ## Nächste Schritte
 
