@@ -19,14 +19,14 @@ Alle Dateien müssen im **selben Verzeichnis** liegen.
 | Datei | Zeilen | Inhalt |
 |---|---:|---|
 | `index.html` | 336 | HTML-Gerüst aller Tabs und Fenster, `<link>` CSS, `<script src>` JS |
-| `zeiterfassung.css` | 311 | Gesamtes Styling |
+| `zeiterfassung.css` | 318 | Gesamtes Styling |
 | `ze-state.js` | 31 | Globale Zustandsvariablen Projekt-Timer + Pomodoro |
 | `ze-storage.js` | 151 | Konstanten/Schlüssel, Migration, Laden/Speichern Config und Historie, Wiederherstellung des heutigen Tages |
 | `ze-timer.js` | 125 | Zeitmathematik (Ungebucht-Modell), Formatierung, ISO-Woche, HTML-Escaping |
 | `ze-az.js` | 648 | Button-Aufbau und Anzeige, Pause-Logik, Arbeitszeit-Tab, Historie aufräumen, Zeitkorrektur, Export, Import-Analyse |
 | `ze-pomodoro.js` | 222 | Pomodoro-Logik, Warteschlange, Rendering, Ton |
 | `ze-dayedit.js` | 204 | Fenster „Tag bearbeiten" |
-| `ze-week.js` | 302 | Wochenübersicht (eine KW, Blättern), Import-Ablauf |
+| `ze-week.js` | 330 | Wochenübersicht (eine KW, Blättern), Import-Ablauf |
 | `ze-summary.js` | 182 | Tab „Zusammenfassung" (Wochenzusammenfassung), CSV-Export |
 | `ze-settings.js` | 183 | Einstellungen-Tab, Arbeitsbeginn/Feierabend-Handler |
 | `ze-main.js` | 280 | Init/Bootstrap, Tab-Wechsel, Startbildschirm, Tageswechsel, Tastatur, Main-Loop |
@@ -189,7 +189,7 @@ am Ende von `<body>`):
 Gemeinsame Helfer für mehrere Module (`isoWeekWithMonday`, `escapeHtml`)
 liegen in `ze-timer.js`, also vor allen Nutzern.
 
-## 8. Funktionsverzeichnis (160 Funktionen inkl. Bootstrap-IIFE)
+## 8. Funktionsverzeichnis (161 Funktionen inkl. Bootstrap-IIFE)
 
 ### `ze-storage.js`
 
@@ -324,6 +324,7 @@ liegen in `ze-timer.js`, also vor allen Nutzern.
 | `getWeekMondayToFriday(dateStr)` | Datumsschlüssel Mo–Fr der KW |
 | `ensureCurrentWeekStubs()` | 0-Einträge Mo–gestern der laufenden KW |
 | `buildWeekGroups()` | Wochengruppen aus der Historie; laufende KW immer, Mo–Fr mit virtuellen Tagen |
+| `dayStatus(dateStr, isVirtual)` | Status-LED eines Tages: Farbe und Tooltip-Text (spec 3.4) |
 | `allHistoryProjects()` | alle je gebuchten Projektnamen, alphabetisch |
 | `weekNav(dir)` / `weekNavToday()` | vorherige/nächste KW mit Einträgen bzw. laufende KW |
 | `renderWeekView()` | Navigation und Tabelle der angezeigten KW aufbauen |

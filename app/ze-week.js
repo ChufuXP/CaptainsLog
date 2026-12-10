@@ -194,6 +194,32 @@ function buildWeekGroups(){
   return weekGroups;
 }
 
+// Status-LED eines Tages (spec 3.4): { color, text }
+//   grau  : Zukunftstag oder nichts hinterlegt
+//   weiß  : heute ohne Feierabend (läuft)
+//   rot   : unvollständig/widersprüchlich
+//   gelb  : Beginn + Feierabend, keine Pause, Anwesenheit über 6:00
+//   grün  : Beginn + Feierabend + Pause, oder Anwesenheit bis 6:00
+function dayStatus(dateStr, isVirtual){
+  if(isVirtual) return { color:'grey', text:'Noch nicht erfasst' };
+  const h = history[dateStr] || {};
+  const start = h.arbeitsbeginn || '', end = h.feierabend || '';
+  const pz = Array.isArray(h.pausen) ? h.pausen.filter(p => p.von || p.bis) : [];
+  const projSec = Object.values(h.projects || {}).reduce((a,b) => a + (b||0), 0);
+  if(dateStr === todayKey() && !end) return { color:'white', text:'Heute – läuft' };
+  if(!start && !end && !pz.length && !projSec) return { color:'grey', text:'Keine Arbeitszeit hinterlegt' };
+  if(!start && !end) return { color:'red', text: pz.length ? 'Unvollständig: Pause ohne Arbeitsbeginn und Feierabend'
+                                                           : 'Unvollständig: Projektzeit ohne Arbeitsbeginn und Feierabend' };
+  if(!end)   return { color:'red', text:'Unvollständig: Feierabend fehlt' };
+  if(!start) return { color:'red', text:'Unvollständig: Arbeitsbeginn fehlt' };
+  const startS = parseTime(start), endS = parseTime(end);
+  if(endS < startS) return { color:'red', text:'Feierabend liegt vor dem Arbeitsbeginn' };
+  if(pz.some(p => !p.von || !p.bis)) return { color:'red', text:'Unvollständig: Pause ohne Von oder Bis' };
+  if(pz.length) return { color:'green', text:'Vollständig' };
+  if(endS - startS <= 6*3600) return { color:'green', text:'Vollständig (bis 6:00 Anwesenheit keine Pause nötig)' };
+  return { color:'yellow', text:'Keine Pause eingetragen (Mindestpause wird angerechnet)' };
+}
+
 // Alle je in der Historie gebuchten Projektnamen, alphabetisch
 function allHistoryProjects(){
   const projSet = new Set();
@@ -258,7 +284,9 @@ function renderWeekView(){
       handler = ` onclick="openDayEdit('${d}')"`;
       tt = isVirtual ? ' title="Klicken zum Anlegen"' : ' title="Klicken zum Bearbeiten"';
     }
-    html += `<th class="${cls}"${handler}${tt}>${di.name}<span class="ddmm">${di.ddmm}</span></th>`;
+    const st = dayStatus(d, isVirtual);
+    const led = `<span class="led led-${st.color}" title="${escapeHtml(st.text)}"></span>`;
+    html += `<th class="${cls}"${handler}${tt}>${led}${di.name}<span class="ddmm">${di.ddmm}</span></th>`;
   }
   html += '<th class="kw-sum-head">Σ KW</th></tr></thead><tbody>';
 

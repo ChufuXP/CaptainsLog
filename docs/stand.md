@@ -118,7 +118,15 @@ von Maik zurückgestellt und bestätigt). Keine weiteren Schritte festgelegt.
 
 ## Unveröffentlicht
 
-Fehlerbehebung (Release nach Test als 1.3.1):
+Release nach Test gemeinsam als 1.4.0 (Entscheidung 10.12.2026).
+
+Neue Funktion:
+
+- **Status-LED je Tag** in der Wochenübersicht: grau / weiß (heute, läuft) /
+  rot / gelb / grün nach Vollständigkeit von Arbeitsbeginn, Feierabend und
+  Pausen, Tooltip mit Grund (`spec.md` 3.4).
+
+Fehlerbehebung:
 
 - **Mindestpause wird von der Arbeitszeit abgezogen** (Meldung Maik
   10.12.2026: 8:21–15:21 ohne Pause ergab 7:00, Firmensystem 6:30).

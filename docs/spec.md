@@ -134,6 +134,17 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
   - Laufende KW: immer Mo–Fr. Mo–gestern ohne Eintrag erhalten beim Anzeigen
     sofort einen gespeicherten 0-Eintrag. Heute ist hervorgehoben und nicht
     anklickbar. Morgen–Fr erscheinen als virtuelle, ausgegraute Spalten.
+- **Status-LED** je Tageskopf vor dem Wochentag; Tooltip nennt den Grund.
+  Prüfung in dieser Reihenfolge:
+
+  | Farbe | Bedingung |
+  |---|---|
+  | Grau | Zukunftstag der laufenden KW, oder nichts hinterlegt (kein Beginn, kein Feierabend, keine Pause, keine Projektzeit) |
+  | Weiß | heute ohne Feierabend („läuft") |
+  | Rot | nur Beginn oder nur Feierabend · Pause oder Projektzeit ohne Beginn und Feierabend · Feierabend vor Beginn · Pause ohne „Von" oder „Bis" |
+  | Grün | Beginn, Feierabend und mindestens eine Pause, oder Anwesenheit (Feierabend − Beginn) bis 6:00 |
+  | Gelb | Beginn und Feierabend, keine Pause, Anwesenheit über 6:00 |
+
 - Klick auf einen Tageskopf (außer heute) öffnet „Tag bearbeiten" (3.6).
 - Aktualisierung alle 4 s, solange der Tab sichtbar ist.
 - **„📂 Logbuch importieren"**: Import nach Regeln in Abschnitt 6.

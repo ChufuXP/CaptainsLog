@@ -309,3 +309,10 @@ input[type=time]:focus{border-color:#c41010}
 .tbl-view table.sum-table th{text-align:right}
 .tbl-view table.sum-table th.project-head{text-align:left}
 .tbl-view table.sum-table th.co-head,.tbl-view table.sum-table td.co{text-align:left;color:#c99}
+/* Status-LED je Tag (Wochenübersicht) */
+.led{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;margin-right:.35rem;vertical-align:.05em;background:#555;cursor:help}
+.led-grey{background:#4a4a4a}
+.led-white{background:#f2f2f2;box-shadow:0 0 4px rgba(255,255,255,.6)}
+.led-red{background:#e23030;box-shadow:0 0 4px rgba(226,48,48,.7)}
+.led-yellow{background:#e8c020;box-shadow:0 0 4px rgba(232,192,32,.6)}
+.led-green{background:#30c050;box-shadow:0 0 4px rgba(48,192,80,.6)}
