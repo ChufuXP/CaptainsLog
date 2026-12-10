@@ -40,6 +40,11 @@ function loadHistory(){
     const raw = localStorage.getItem(HISTORY_KEY);
     if(raw){ const p = JSON.parse(raw); if(p && typeof p === 'object') history = p; }
   }catch(e){ history = {}; }
+  // Pausenregel (spec 4.1) auf gespeicherte Tage mit Beginn und Feierabend
+  // anwenden. Idempotent: nach der ersten Anpassung ändert sich nichts mehr.
+  let changed = false;
+  for(const day of Object.values(history)) if(normalizeDayPause(day)) changed = true;
+  if(changed){ dirtyHistory = true; flushHistory(); }
 }
 function flushHistory(){
   if(!dirtyHistory) return;

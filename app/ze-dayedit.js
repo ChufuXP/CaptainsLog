@@ -12,22 +12,15 @@ function calcDayEditUngebucht(){
   const startS = parseTime(startStr);
   const endS   = parseTime(endStr);
   if(!isFinite(startS) || !isFinite(endS)) return null;
-  let pauseSec = 0;
-  for(const p of dayEditState.pausen){
-    if(!p.von) continue;
-    const v = parseTime(p.von);
-    if(!isFinite(v)) continue;
-    if(p.bis){
-      const b = parseTime(p.bis);
-      if(isFinite(b)) pauseSec += Math.max(0, b - v);
-    }
-  }
+  // Netto nach Pausenregel (max(eingetragen, Mindestpause), spec 4.1);
+  // abgezogen werden alle Projekte des Tages, auch nicht mehr konfigurierte
+  const t = dayTimes(startS, endS, dayEditState.pausen);
   let otherSec = 0;
-  for(const lbl of labels){
-    if(lbl === UNBOOKED_LABEL) continue;
-    otherSec += dayEditState.projects[lbl] || 0;
+  for(const [name, sec] of Object.entries(dayEditState.projects)){
+    if(name === UNBOOKED_LABEL) continue;
+    otherSec += sec || 0;
   }
-  return (endS - startS - pauseSec) - otherSec;
+  return t.net - otherSec;
 }
 
 // Ungebucht-Anzeige und -State nach Änderung anderer Felder aktualisieren.
@@ -188,6 +181,8 @@ function saveDayEdit(){
     feierabend: dayEditState.feierabend,
     pausen: pausenClean
   };
+  // Mit Beginn und Feierabend: Gesamtzeit = Netto-Anwesenheit (wie im laufenden Tag)
+  normalizeDayPause(history[dayEditState.date]);
   dirtyHistory = true;
   flushHistory();
   closeDayEdit();

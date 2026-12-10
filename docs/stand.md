@@ -31,8 +31,10 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 - **Pomodoro-Buttons** „Timer zurücksetzen" und „Zyklus-Neustart" sind
   umgesetzt (frühere Notizen führten sie widersprüchlich als offen bzw.
   gestrichen).
-- **Gesetzliche Mindestpause gestuft** (über 6 h 30 min, über 9 h 45 min).
-  Eine frühere Fassung staffelte zwischen 6:00 und 6:30 minutengenau.
+- **Gesetzliche Mindestpause** (geändert 10.12.2026, abgestimmt mit dem
+  Zeiterfassungssystem der Firma): gleitend nach Bruttoanwesenheit, wird von
+  der Arbeitszeit abgezogen (`spec.md` 4.1, 4.3). Vorher nur für die
+  Feierabend-Prognose genutzt und gestuft (über 6 h 30 min, über 9 h 45 min).
 - **Mobilbetrieb entfällt**; deshalb ist die Aufteilung in mehrere Dateien
   zulässig.
 - **Online-Betrieb** (09.12.2026): zusätzlich zu `file://` über GitHub Pages
@@ -111,7 +113,20 @@ von Maik zurückgestellt und bestätigt). Keine weiteren Schritte festgelegt.
 
 ## Unveröffentlicht
 
-Keine Änderungen seit 1.3.0.
+Fehlerbehebung (Release nach Test als 1.3.1):
+
+- **Mindestpause wird von der Arbeitszeit abgezogen** (Meldung Maik
+  10.12.2026: 8:21–15:21 ohne Pause ergab 7:00, Firmensystem 6:30).
+  Angerechnet wird max(eingetragene Pause, Mindestpause), gleitend nach
+  Bruttoanwesenheit, sofort im laufenden Tag; gilt für Gesamtzeit,
+  Ungebucht, Historie, „Tag bearbeiten", Import und Feierabend-Prognose
+  (`spec.md` 4.1, 4.3, 4.4). Gespeicherte Tage mit Beginn und Feierabend
+  werden beim Start neu gerechnet. Pause-Button zeigt die angerechnete
+  Pause.
+- „Tag bearbeiten": Ungebucht zieht jetzt alle Projekte des Tages ab, auch
+  nicht mehr konfigurierte (vorher nur die aktuellen; beim Speichern
+  ergaben sich dadurch zu hohe Gesamtzeiten). Eine offene Pause zählt bis
+  zum Feierabend.
 
 ## Pflege dieses Dokuments
 

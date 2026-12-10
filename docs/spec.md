@@ -50,7 +50,9 @@ Ein Nutzer, ein Rechner, ein Browserprofil.
 
 **Projekt-Buttons** (Reihenfolge fest)
 1. „Ungebucht" (Index 0, fest, grau)
-2. „☕ Pause" (Pseudo-Button, grün, kein eigener Zähler-Slot)
+2. „☕ Pause" (Pseudo-Button, grün, kein eigener Zähler-Slot). Zeitangabe:
+   angerechnete Pause = max(eingetragene Pausen, Mindestpause) (4.1); ohne
+   Arbeitsbeginn die Summe der eingetragenen Pausen.
 3. Eigene Projekte (mindestens 1, ohne Obergrenze, dunkelrot; CO-Nummer
    klein hinter dem Namen, falls gesetzt; alle Buttons
    untereinander, bei vielen Projekten wird die Seite länger)
@@ -204,7 +206,8 @@ Eigener Tab zwischen „Wochenübersicht" und „Einstellungen".
 - Angezeigt werden die Projekte der aktuellen Konfiguration; weitere Projekte
   des Tages bleiben erhalten und zählen zur Gesamtzeit.
 - „Ungebucht": mit Arbeitsbeginn **und** Feierabend berechnet und
-  schreibgeschützt (Anzeige rot, wenn negativ). Fehlt eines davon, ist
+  schreibgeschützt (Anzeige rot, wenn negativ): Anwesenheit nach 4.1 minus
+  alle übrigen Projekte des Tages (auch nicht mehr konfigurierte). Fehlt eines davon, ist
   „Ungebucht" wie ein Projekt editierbar (+/−).
 - Gesamtzeit = Summe aller Projektzeiten des Tages.
 - „Übernehmen" schreibt den Tag (legt ihn bei Bedarf an).
@@ -217,14 +220,26 @@ Eigener Tab zwischen „Wochenübersicht" und „Einstellungen".
 
 ## 4. Rechenregeln
 
-### 4.1 Netto-Anwesenheit
+### 4.1 Netto-Anwesenheit (Arbeitszeit)
 
 ```
 Referenz      = Feierabend, falls gesetzt, sonst aktuelle Uhrzeit
-Pausensumme   = Σ (Bis − Von) geschlossener Pausen
+Brutto        = Referenz − Arbeitsbeginn
+Eingetragen   = Σ (Bis − Von) geschlossener Pausen
               + (Referenz − Von) der laufenden Pause
-Anwesenheit   = Referenz − Arbeitsbeginn − Pausensumme
+Angerechnet   = max(Eingetragen, Mindestpause(Brutto))      (siehe 4.3)
+Anwesenheit   = Brutto − Angerechnet
 ```
+
+Die angerechnete Pause gilt sofort im laufenden Tag (nicht erst mit
+Feierabend). Sie mindert Gesamtzeit und „Ungebucht"; Projektzähler werden
+nicht gekürzt. Läuft ein Projekt durch eine nicht eingetragene Pause, wird
+„Ungebucht" entsprechend negativ (Überbuchung).
+
+Gespeicherte Tage mit Arbeitsbeginn **und** Feierabend werden beim Start der
+App und beim Import nach dieser Regel gerechnet: `totalSec` = Anwesenheit,
+„Ungebucht" = max(0, Anwesenheit − Σ übrige Projekte); Projektzeiten
+bleiben unverändert. Tage ohne Beginn oder Feierabend bleiben unverändert.
 
 ### 4.2 Ungebucht-Modell
 
@@ -238,22 +253,34 @@ Anwesenheit   = Referenz − Arbeitsbeginn − Pausensumme
 - Manuelle Korrektur von „Ungebucht" ist nur ohne Arbeitsbeginn möglich;
   Korrekturen erfolgen sonst über die eigenen Projekte.
 
-### 4.3 Gesetzliche Mindestpause (ArbZG, gestuft)
+### 4.3 Gesetzliche Mindestpause (ArbZG, gleitend)
 
-| Arbeitszeit | Mindestpause |
+Maßgeblich ist die Bruttoanwesenheit (Referenz − Arbeitsbeginn, Pausen
+eingeschlossen).
+
+| Bruttoanwesenheit | Mindestpause |
 |---|---|
-| bis 6 h | 0 min |
-| über 6 h bis 9 h | 30 min |
-| über 9 h | 45 min |
+| bis 6:00 | 0 min |
+| 6:00 – 6:30 | gleitend 0 → 30 min (Arbeitszeit bleibt 6:00) |
+| 6:30 – 9:00 | 30 min |
+| 9:00 – 9:15 | gleitend 30 → 45 min (Arbeitszeit bleibt 8:30) |
+| über 9:15 (auch über 10 h) | 45 min |
+
+Formel: `min(30 min, max(0, Brutto − 6 h)) + min(15 min, max(0, Brutto − 9 h))`.
+Beispiele ohne eingetragene Pause: 7:00 → 6:30 · 6:10 → 6:00 · 6:40 → 6:10 ·
+9:10 → 8:30 · 11:00 → 10:15. Mit 30 min eingetragener Pause: 9:20 → 8:35.
 
 ### 4.4 Feierabend-Prognose
 
 ```
-Feierabend (Soll) = Arbeitsbeginn + Sollzeit + max(Pausensumme, Mindestpause(Sollzeit))
-Stufe n h         = Arbeitsbeginn + n h      + max(Pausensumme, Mindestpause(n h))
+Feierabend (Soll) = Arbeitsbeginn + kleinste Bruttoanwesenheit G mit
+                    G − max(Eingetragen, Mindestpause(G)) ≥ Sollzeit
+Stufe n h         = dasselbe für n h Arbeitszeit (6 / 9 / 10 h)
 Restzeit          = Feierabend − Referenz
 ```
-Ist ein Feierabend eingetragen, wird dieser statt der Prognose angezeigt.
+Beispiele ohne eingetragene Pause: 6 h → +6:00, 8 h → +8:30, 9 h → +9:45,
+10 h → +10:45. Ist ein Feierabend eingetragen, wird dieser statt der
+Prognose angezeigt.
 
 ### 4.5 Rundung in der Wochenübersicht
 
@@ -325,7 +352,10 @@ Objekt `days`.
    **abweichend**.
 3. Gibt es abweichende Tage: Rückfrage-Banner mit Datumsliste; „Ja,
    überschreiben" oder „Abbrechen". Sonst direkter Import.
-4. Import überschreibt die betroffenen Tage vollständig.
+4. Import überschreibt die betroffenen Tage vollständig. Eingehende Tage
+   werden vor Analyse und Übernahme nach 4.1 gerechnet; ältere Dateien
+   gelten daher nicht als abweichend, nur weil sie nach der alten Regel
+   gerechnet sind.
 5. Enthält die Datei den heutigen Tag, wird er als aktiver Stand geladen
    (Zähler, Arbeitsbeginn, Feierabend, Pausen inkl. laufender Pause).
    Projektnamen, die nicht in der Konfiguration stehen, werden als neue

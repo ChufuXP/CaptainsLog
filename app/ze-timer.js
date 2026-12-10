@@ -4,9 +4,43 @@
 // ═══════════════════════════════════════════════════════════
 function elapsedNow(){ return Date.now()-startTs; }
 
-// Netto-Anwesenheit in ms: (Referenz − Arbeitsbeginn − Σ Pausen) × 1000
-// Gibt null zurück wenn kein Arbeitsbeginn gesetzt.
-function calcAnwesenheitMs(){
+// Gesetzliche Mindestpause (ArbZG), gleitend, aus der Bruttoanwesenheit
+// (Referenz − Arbeitsbeginn, Pausen eingeschlossen):
+//   bis 6:00 → 0 · 6:00–6:30 → steigt auf 30 min · bis 9:00 → 30 min
+//   9:00–9:15 → steigt auf 45 min · darüber (auch über 10 h) → 45 min
+// Gleitend: die Arbeitszeit fällt durch den Abzug nicht unter 6:00 bzw. 9:00
+// Bruttoanwesenheit – 30 min.
+function legalPauseSec(grossSec){
+  return Math.min(30*60, Math.max(0, grossSec - 6*3600))
+       + Math.min(15*60, Math.max(0, grossSec - 9*3600));
+}
+
+// Zeiten eines Tages in Sekunden. refS = Feierabend bzw. aktuelle Uhrzeit;
+// eine offene Pause zählt bis refS.
+//   gross  = refS − Beginn            booked = Σ eingetragene Pausen
+//   legal  = Mindestpause(gross)      pause  = max(booked, legal)  (angerechnet)
+//   net    = gross − pause            (Netto-Anwesenheit = Arbeitszeit)
+function dayTimes(startS, refS, pauseList){
+  let booked = 0;
+  for(const p of pauseList){
+    if(!p.von) continue;
+    const v = parseTime(p.von);
+    if(!isFinite(v)) continue;
+    if(p.bis){
+      const b = parseTime(p.bis);
+      if(isFinite(b)) booked += Math.max(0, b - v);
+    } else {
+      booked += Math.max(0, refS - v);
+    }
+  }
+  const gross = refS - startS;
+  const legal = legalPauseSec(gross);
+  const pause = Math.max(booked, legal);
+  return { gross, booked, legal, pause, net: gross - pause };
+}
+
+// dayTimes() für den laufenden Tag; null ohne Arbeitsbeginn
+function currentDayTimes(){
   const startStr = document.getElementById('azStart')?.value;
   if(!startStr) return null;
   const startS = parseTime(startStr);
@@ -14,19 +48,34 @@ function calcAnwesenheitMs(){
   const endStr = document.getElementById('azEnd')?.value;
   const endS   = endStr ? parseTime(endStr) : null;
   const refS   = (endS != null && isFinite(endS)) ? endS : nowSec();
-  let pauseSec = 0;
-  for(const p of pausen){
-    if(!p.von) continue;
-    const v = parseTime(p.von);
-    if(!isFinite(v)) continue;
-    if(p.bis){
-      const b = parseTime(p.bis);
-      if(isFinite(b)) pauseSec += Math.max(0, b - v);
-    } else {
-      pauseSec += Math.max(0, refS - v);
-    }
+  return dayTimes(startS, refS, pausen);
+}
+
+// Netto-Anwesenheit (Arbeitszeit) in ms; null ohne Arbeitsbeginn
+function calcAnwesenheitMs(){
+  const t = currentDayTimes();
+  return t ? t.net * 1000 : null;
+}
+
+// Gespeicherten Tag mit Arbeitsbeginn und Feierabend nach der Pausenregel
+// neu berechnen: totalSec = Netto-Anwesenheit, Ungebucht = max(0, Netto −
+// Σ eigene Projekte). Projektzeiten bleiben unverändert. Tage ohne Beginn
+// oder Feierabend bleiben, wie sie sind. Rückgabe: true, wenn geändert.
+function normalizeDayPause(day){
+  if(!day || !day.arbeitsbeginn || !day.feierabend) return false;
+  const startS = parseTime(day.arbeitsbeginn), endS = parseTime(day.feierabend);
+  if(!isFinite(startS) || !isFinite(endS) || endS < startS) return false;
+  const t = dayTimes(startS, endS, Array.isArray(day.pausen) ? day.pausen : []);
+  const projects = day.projects || (day.projects = {});
+  let other = 0;
+  for(const [name, sec] of Object.entries(projects)) if(name !== UNBOOKED_LABEL) other += sec || 0;
+  const ub = Math.max(0, t.net - other);
+  let changed = false;
+  if((projects[UNBOOKED_LABEL] || 0) !== ub && (ub > 0 || UNBOOKED_LABEL in projects)){
+    projects[UNBOOKED_LABEL] = ub; changed = true;
   }
-  return (refS - startS - pauseSec) * 1000;
+  if((day.totalSec || 0) !== t.net){ day.totalSec = t.net; changed = true; }
+  return changed;
 }
 
 function projectMs(i){

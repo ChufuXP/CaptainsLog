@@ -77,9 +77,16 @@ function updateDisplay(){
   try{ renderPomoDisplay(); }catch(e){ console.error('renderPomoDisplay Fehler:', e); }
 }
 
-// Pause-Counter ist abgeleitete Größe aus der Pausen-Liste.
-// Geschlossene Pausen + (laufende Pause, falls offen) bis Jetzt bzw. Feierabend.
+// Anzeige auf dem Pause-Button: angerechnete Pause = max(eingetragene Pause,
+// Mindestpause) (spec 4.1). Ohne Arbeitsbeginn: nur eingetragene Pausen.
 function pauseCounterMs(){
+  const t = currentDayTimes();
+  if(t) return t.pause * 1000;
+  return bookedPauseMs();
+}
+
+// Summe der eingetragenen Pausen: geschlossene + laufende bis jetzt bzw. Feierabend
+function bookedPauseMs(){
   const azEnd = document.getElementById('azEnd')?.value;
   const endS = azEnd ? parseTime(azEnd) : null;
   const ref = endS != null ? endS : nowSec();
@@ -213,11 +220,16 @@ function renderPauseList(){
     </div>`).join('');
 }
 
-// Gesetzliche Mindestpause (ArbZG): bis 6h = 0, >6h bis 9h = 30min, >9h = 45min
-function legalPauseSec(workSec){
-  if(workSec > 9*3600) return 45*60;
-  if(workSec > 6*3600) return 30*60;
-  return 0;
+// Kleinste Bruttoanwesenheit (s), bei der nach Abzug von
+// max(eingetragene Pause, Mindestpause) die Arbeitszeit netSec erreicht ist.
+// Netto(G) = G − max(booked, legal(G)) ist nicht fallend → binäre Suche.
+function grossForNet(netSec, bookedSec){
+  let lo = netSec, hi = netSec + Math.max(bookedSec, 45*60);
+  while(lo < hi){
+    const mid = Math.floor((lo + hi) / 2);
+    if(mid - Math.max(bookedSec, legalPauseSec(mid)) >= netSec) hi = mid; else lo = mid + 1;
+  }
+  return lo;
 }
 
 function calcAz(){
@@ -232,21 +244,24 @@ function calcAz(){
     const v=parseTime(p.von);
     pauseSec+=p.bis?Math.max(0,parseTime(p.bis)-v):(hasOpen=true,Math.max(0,referenceTime-v));
   }
-  const sollLegal = legalPauseSec(sollSec);
+  // Prognosen: Bruttoanwesenheit, die nach Pausenabzug die Arbeitszeit ergibt
+  const sollGross = grossForNet(sollSec, pauseSec);
+  const sollLegal = legalPauseSec(sollGross);
   const effectivePause = Math.max(pauseSec, sollLegal);
 
-  // Stufen: 6h, 9h, 10h
-  const stages = [
-    { hours:6,  sec:6*3600,  legal:legalPauseSec(6*3600)  },
-    { hours:9,  sec:9*3600,  legal:legalPauseSec(9*3600)  },
-    { hours:10, sec:10*3600, legal:legalPauseSec(10*3600) },
-  ].map(st => ({ ...st, endS: startS + st.sec + Math.max(pauseSec, st.legal) }));
+  // Stufen: 6h, 9h, 10h Arbeitszeit
+  const stages = [6, 9, 10].map(hours => {
+    const gross = grossForNet(hours*3600, pauseSec);
+    return { hours, sec:hours*3600, legal:legalPauseSec(gross), endS: startS + gross };
+  });
+  const t = dayTimes(startS, referenceTime, pausen);
 
   return{
     startS, pauseSec, hasOpen, sollLegal, effectivePause,
     feierabendSet: endS != null,
-    feierabendS: endS != null ? endS : (startS + sollSec + effectivePause),
-    anwesenheitS: referenceTime - startS - pauseSec,
+    feierabendS: endS != null ? endS : (startS + sollGross),
+    anwesenheitS: t.net,
+    angerechnetS: t.pause,
     verbuchtS: totalMs()/1000,
     stages,
     get differenzS(){return this.anwesenheitS-this.verbuchtS},
@@ -292,7 +307,7 @@ function renderAzResults(){
   <div class="az-result-group">
     ${stageRows}
   </div>
-  <div class="az-legal-note">Formel: Beginn + Stufe + max(eingetragene Pause, gesetzliches Minimum)</div>
+  <div class="az-legal-note">Uhrzeit, ab der die Stufe nach Abzug von max(eingetragene Pause, Mindestpause) erreicht ist; Mindestpause gleitend nach Anwesenheit</div>
 
   <div class="az-subtitle">Status</div>
   <div class="az-result-group">
@@ -559,19 +574,27 @@ function daysEqual(a, b){
   return true;
 }
 
+// Tag aus einer Import-Datei in das Historienformat bringen (Kopie) und die
+// Pausenregel anwenden, damit ältere Dateien wie die Historie gerechnet sind
+function incomingDay(d){
+  const day = {
+    totalSec: d.totalSec || 0,
+    projects: { ...(d.projects || {}) },
+    arbeitsbeginn: d.arbeitsbeginn || '',
+    feierabend: d.feierabend || '',
+    pausen: Array.isArray(d.pausen) ? d.pausen.map(p => ({ von:p.von||'', bis:p.bis||'' })) : []
+  };
+  normalizeDayPause(day);
+  return day;
+}
+
 // Analyse ohne zu schreiben: welche Tage sind neu / unverändert / abweichend?
 function analyzeWeekFile(data){
   const identical = [], changed = [], fresh = [];
   for(const [dateStr, d] of Object.entries(data.days || {})){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
     const existing = history[dateStr];
-    const incoming = {
-      totalSec: d.totalSec || 0,
-      projects: d.projects || {},
-      arbeitsbeginn: d.arbeitsbeginn || '',
-      feierabend: d.feierabend || '',
-      pausen: Array.isArray(d.pausen) ? d.pausen : []
-    };
+    const incoming = incomingDay(d);
     if(!existing){ fresh.push(dateStr); }
     else if(daysEqual(existing, incoming)){ identical.push(dateStr); }
     else { changed.push(dateStr); }
@@ -583,13 +606,7 @@ function mergeWeekFileIntoHistory(data){
   const analysis = analyzeWeekFile(data);
   for(const [dateStr, d] of Object.entries(data.days || {})){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
-    history[dateStr] = {
-      totalSec: d.totalSec || 0,
-      projects: d.projects || {},
-      arbeitsbeginn: d.arbeitsbeginn || '',
-      feierabend: d.feierabend || '',
-      pausen: Array.isArray(d.pausen) ? d.pausen : []
-    };
+    history[dateStr] = incomingDay(d);
   }
   dirtyHistory = true;
   flushHistory();

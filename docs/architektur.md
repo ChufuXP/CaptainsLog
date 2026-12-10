@@ -21,11 +21,11 @@ Alle Dateien müssen im **selben Verzeichnis** liegen.
 | `index.html` | 336 | HTML-Gerüst aller Tabs und Fenster, `<link>` CSS, `<script src>` JS |
 | `zeiterfassung.css` | 311 | Gesamtes Styling |
 | `ze-state.js` | 31 | Globale Zustandsvariablen Projekt-Timer + Pomodoro |
-| `ze-storage.js` | 146 | Konstanten/Schlüssel, Migration, Laden/Speichern Config und Historie, Wiederherstellung des heutigen Tages |
-| `ze-timer.js` | 76 | Zeitmathematik (Ungebucht-Modell), Formatierung, ISO-Woche, HTML-Escaping |
-| `ze-az.js` | 631 | Button-Aufbau und Anzeige, Pause-Logik, Arbeitszeit-Tab, Historie aufräumen, Zeitkorrektur, Export, Import-Analyse |
+| `ze-storage.js` | 151 | Konstanten/Schlüssel, Migration, Laden/Speichern Config und Historie, Wiederherstellung des heutigen Tages |
+| `ze-timer.js` | 125 | Zeitmathematik (Ungebucht-Modell), Formatierung, ISO-Woche, HTML-Escaping |
+| `ze-az.js` | 648 | Button-Aufbau und Anzeige, Pause-Logik, Arbeitszeit-Tab, Historie aufräumen, Zeitkorrektur, Export, Import-Analyse |
 | `ze-pomodoro.js` | 222 | Pomodoro-Logik, Warteschlange, Rendering, Ton |
-| `ze-dayedit.js` | 209 | Fenster „Tag bearbeiten" |
+| `ze-dayedit.js` | 204 | Fenster „Tag bearbeiten" |
 | `ze-week.js` | 302 | Wochenübersicht (eine KW, Blättern), Import-Ablauf |
 | `ze-summary.js` | 182 | Tab „Zusammenfassung" (Wochenzusammenfassung), CSV-Export |
 | `ze-settings.js` | 183 | Einstellungen-Tab, Arbeitsbeginn/Feierabend-Handler |
@@ -189,7 +189,7 @@ am Ende von `<body>`):
 Gemeinsame Helfer für mehrere Module (`isoWeekWithMonday`, `escapeHtml`)
 liegen in `ze-timer.js`, also vor allen Nutzern.
 
-## 8. Funktionsverzeichnis (154 Funktionen inkl. Bootstrap-IIFE)
+## 8. Funktionsverzeichnis (160 Funktionen inkl. Bootstrap-IIFE)
 
 ### `ze-storage.js`
 
@@ -212,7 +212,11 @@ liegen in `ze-timer.js`, also vor allen Nutzern.
 | Funktion | Beschreibung |
 |---|---|
 | `elapsedNow()` | ms seit `startTs` |
-| `calcAnwesenheitMs()` | Netto-Anwesenheit in ms; `null` ohne Arbeitsbeginn |
+| `legalPauseSec(grossSec)` | gesetzliche Mindestpause, gleitend nach Bruttoanwesenheit (spec 4.3) |
+| `dayTimes(startS, refS, pauseList)` | Brutto, eingetragene, gesetzliche, angerechnete Pause und Netto eines Tages |
+| `currentDayTimes()` | `dayTimes()` für den laufenden Tag; `null` ohne Arbeitsbeginn |
+| `calcAnwesenheitMs()` | Netto-Anwesenheit in ms nach Pausenregel; `null` ohne Arbeitsbeginn |
+| `normalizeDayPause(day)` | gespeicherten Tag mit Beginn und Feierabend nach Pausenregel rechnen (`totalSec`, Ungebucht) |
 | `projectMs(i)` | aktueller Wert von Slot `i` in ms (Slot 0 ggf. abgeleitet, darf negativ sein) |
 | `totalMs()` | Gesamtzeit in ms |
 | `commitActive()` | laufendes Intervall auf `acc[active]` buchen |
@@ -234,7 +238,8 @@ liegen in `ze-timer.js`, also vor allen Nutzern.
 | `appendPauseBtn(c)` | Pause-Pseudo-Button |
 | `syncActiveButtonClass()` | Hervorhebung des aktiven Buttons |
 | `updateDisplay()` | alle Zähler, Gesamtzeit, Sperre Ungebucht-✎, Arbeitszeit, Pomodoro rendern |
-| `pauseCounterMs()` | Pausensumme aus Pausenliste |
+| `pauseCounterMs()` | Anzeige Pause-Button: angerechnete Pause, ohne Arbeitsbeginn eingetragene |
+| `bookedPauseMs()` | Summe der eingetragenen Pausen |
 | `onPauseBtnClick()` | Pause starten/beenden (siehe `spec.md` 3.2) |
 | `setActiveInternal(i)` | Zählerwechsel, schließt offene Pause, speichert |
 | `setActiveUser(i)` | Klick-Handler Projekt-Button |
@@ -242,7 +247,7 @@ liegen in `ze-timer.js`, also vor allen Nutzern.
 | `askHardReset()` / `cancelReset()` / `doHardReset()` | Komplett-Reset mit Rückfrage |
 | `addPause()` / `removePause(i)` / `updatePause(i,f,v)` | Pausenliste bearbeiten; `pauseActive` nachführen |
 | `renderPauseList()` | Pausenliste rendern |
-| `legalPauseSec(workSec)` | gesetzliche Mindestpause (0/30/45 min) |
+| `grossForNet(netSec, bookedSec)` | kleinste Bruttoanwesenheit für eine Arbeitszeit (Prognose) |
 | `calcAz()` | Arbeitszeit-Kennzahlen (Feierabend, Restzeit, Stufen, Anwesenheit) |
 | `renderAzResults()` | Ergebnisbereich Arbeitszeit-Tab |
 | `groupHistoryByWeek()` | Historie nach ISO-KW gruppieren |
@@ -258,6 +263,7 @@ liegen in `ze-timer.js`, also vor allen Nutzern.
 | `exportFullFile()` | Export speichern und herunterladen |
 | `validateWeekFile(data)` | Importdatei prüfen; Fehlertext oder `null` |
 | `daysEqual(a,b)` | tiefer Vergleich zweier Tageseinträge |
+| `incomingDay(d)` | Tag aus Import-Datei kopieren und nach Pausenregel rechnen |
 | `analyzeWeekFile(data)` | Tage einteilen: neu / unverändert / abweichend |
 | `mergeWeekFileIntoHistory(data)` | Tage in Historie schreiben (überschreibend) |
 | `loadTodayAsActiveState()` | importierten heutigen Tag als Live-Zustand laden: unbekannte Projektnamen als neue Projekte anhängen (Config speichern), dann `restoreTodayFromHistory()`; Rückgabe Liste neuer Projekte bzw. `null` |
