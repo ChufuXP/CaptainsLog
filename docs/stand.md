@@ -1,6 +1,6 @@
 # Captain's Log – Stand
 
-_Stand: 09.12.2026 · Version 1.3.0_
+_Stand: 10.12.2026 · Version 1.4.0_
 
 ## Aktueller Zustand
 
@@ -23,6 +23,7 @@ siehe `spec.md`, Aufbau siehe `architektur.md`.
 | 09.12.2026 | Version 1.2.0: Pomodoro-Einstellungen werden gespeichert (Punkt 5). |
 | 09.12.2026 | Version 1.2.1: Aufräumen: Punkte 6–9 und 11; Release-Vorgehen und Online-Betrieb festgelegt. Erstes Release nach dem Umzug (Test durch Maik bestanden). |
 | 09.12.2026 | Version 1.3.0: Wochenübersicht mit Blättern, Tab „Zusammenfassung" mit CSV-Export, CO-Nummer je Projekt (Test durch Maik bestanden). |
+| 10.12.2026 | Version 1.4.0: Mindestpause wird von der Arbeitszeit abgezogen, Status-LED je Tag in der Wochenübersicht (Test durch Maik bestanden). |
 
 ## Entscheidungen
 
@@ -101,6 +102,9 @@ Derzeit keine offenen Punkte.
 | 09.12.2026 | Wochenübersicht mit Blättern (1.3.0) | Eine KW je Ansicht; „‹ vorherige" / „nächste ›" (nur KW mit Einträgen) und „Heute" (`spec.md` 3.4). Rahmenbreite 900 px. |
 | 09.12.2026 | Tab „Zusammenfassung" (1.3.0) | KW-Auswahl, gerundet (h) / minutengenau (hh:mm), „Ungebucht" zuschaltbar, CSV-Export für Excel mit beiden Varianten (`spec.md` 3.4a, Modul `ze-summary.js`). |
 | 09.12.2026 | CO-Nummer je Projekt (1.3.0) | Eingabe in den Einstellungen, Anzeige auf den Projekt-Buttons, Spalte 2 in Zusammenfassung und CSV; im Logbuch-Export enthalten, Import überschreibt (`spec.md` 3.5, 5.1, 5.3, 6). |
+| 10.12.2026 | Mindestpause von der Arbeitszeit abziehen (1.4.0) | Angerechnet wird max(eingetragene Pause, Mindestpause), gleitend nach Bruttoanwesenheit, sofort im laufenden Tag; Gesamtzeit, Ungebucht, Historie (Neuberechnung beim Start), Import, „Tag bearbeiten", Feierabend-Prognose; Pause-Button zeigt angerechnete Pause (`spec.md` 4.1, 4.3, 4.4). Meldung Maik: 8:21–15:21 ergab 7:00 statt 6:30. |
+| 10.12.2026 | „Tag bearbeiten": Ungebucht (1.4.0) | Zieht alle Projekte des Tages ab, auch nicht mehr konfigurierte; offene Pause zählt bis Feierabend. |
+| 10.12.2026 | Status-LED je Tag (1.4.0) | Wochenübersicht: grau / weiß / rot / gelb / grün mit Tooltip (`spec.md` 3.4). |
 
 ## Releases
 
@@ -118,28 +122,7 @@ von Maik zurückgestellt und bestätigt). Keine weiteren Schritte festgelegt.
 
 ## Unveröffentlicht
 
-Release nach Test gemeinsam als 1.4.0 (Entscheidung 10.12.2026).
-
-Neue Funktion:
-
-- **Status-LED je Tag** in der Wochenübersicht: grau / weiß (heute, läuft) /
-  rot / gelb / grün nach Vollständigkeit von Arbeitsbeginn, Feierabend und
-  Pausen, Tooltip mit Grund (`spec.md` 3.4).
-
-Fehlerbehebung:
-
-- **Mindestpause wird von der Arbeitszeit abgezogen** (Meldung Maik
-  10.12.2026: 8:21–15:21 ohne Pause ergab 7:00, Firmensystem 6:30).
-  Angerechnet wird max(eingetragene Pause, Mindestpause), gleitend nach
-  Bruttoanwesenheit, sofort im laufenden Tag; gilt für Gesamtzeit,
-  Ungebucht, Historie, „Tag bearbeiten", Import und Feierabend-Prognose
-  (`spec.md` 4.1, 4.3, 4.4). Gespeicherte Tage mit Beginn und Feierabend
-  werden beim Start neu gerechnet. Pause-Button zeigt die angerechnete
-  Pause.
-- „Tag bearbeiten": Ungebucht zieht jetzt alle Projekte des Tages ab, auch
-  nicht mehr konfigurierte (vorher nur die aktuellen; beim Speichern
-  ergaben sich dadurch zu hohe Gesamtzeiten). Eine offene Pause zählt bis
-  zum Feierabend.
+Keine Änderungen seit 1.4.0.
 
 ## Pflege dieses Dokuments
 
